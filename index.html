@@ -28,7 +28,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
 <script id="radar-data" type="application/json">{
   "schemaVersion": 1,
-  "updatedAt": "2026-11-24T18:00:00+08:00",
+  "updatedAt": "2026-11-25T18:00:18+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -419,6 +419,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "结构化 Agent 输出的确定性语法可成为推理加速资源，但性能优化必须明确采样语义和并发代价。",
       "study": "比较普通推测解码、语法掩码、GaaD 快速及严格模式的吞吐、JSON 合法率、输出一致性和不同并发下的收益。"
+    },
+    {
+      "id": "2026-11-25",
+      "date": "2026-11-25",
+      "window": "北京时间2026-11-24 18:00至2026-11-25 18:00；官方发布日期已核实，小时未核实。",
+      "summary": "新增S级1条。NightWatch虽有11月25日报道，但原论文提交于11月21日，未作为本期新进展收录。其他方向未检索到证据充分且日期符合的新进展。",
+      "highlights": [
+        "S｜GPT-6 通用模型的部分蛋白质设计能力获得合作实验室验证，仍依赖专用模型辅助，不能宣称端到端替代。"
+      ],
+      "trend": "通用模型向科学专业子任务扩展，但能力边界与独立验证仍是关键。",
+      "study": "关注跨领域泛化、数据污染控制、实验终点与生物安全治理。"
     }
   ],
   "entries": [
@@ -4028,6 +4039,41 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "vLLM RFC #69568",
           "url": "https://github.com/vllm-project/vllm/issues/69568"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-24-openai-gpt6-intrinsic-protein-design",
+      "date": "2026-11-24",
+      "published": "2026-11-24（官方日期，小时未核实）",
+      "organization": "OpenAI / Onava",
+      "title": "GPT-6 通用模型的内在蛋白质设计能力与实验验证",
+      "priority": "S",
+      "topics": [
+        "前沿论文",
+        "新模型与架构"
+      ],
+      "summary": "通用模型在部分蛋白质设计子任务中展现跨领域推理能力，合作实验室报告实际结合证据，但尚未证明可独立完成端到端设计。",
+      "problem": "专用科学模型通常针对固定任务，通用模型能否在不依赖专用生成模型的情况下完成部分科学设计任务仍需验证。",
+      "technical": "研究将通用推理与代码工具用于科学设计子任务，并将计算评估与合作实验室验证分开考察。创新在于自然语言驱动的跨任务能力，而非公开了新模型架构。",
+      "comparison": "官方报告部分设计子任务接近专用模型，但完整蛋白质结构预测仍显著落后；不能将局部能力等同于全面替代专用模型。",
+      "evidence": [
+        {
+          "type": "厂商与合作实验室报告",
+          "text": "2026年11月24日公告称五类测试目标均出现结合证据；这不是独立第三方复现，也不代表治疗有效性。"
+        }
+      ],
+      "limitations": [
+        "候选筛选等环节仍依赖专用模型，未证明独立端到端能力。",
+        "公开基准可能受训练数据污染影响。",
+        "结合证据不等于功能、安全性或临床有效性。",
+        "发布时间小时未核实。"
+      ],
+      "recommendation": "从通用模型跨领域泛化、评测数据污染、独立验证和生物安全治理角度阅读研究，区分计算指标与真实实验终点。",
+      "sources": [
+        {
+          "title": "OpenAI 2026-11-24 原始研究公告",
+          "url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/"
         }
       ]
     }
