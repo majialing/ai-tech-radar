@@ -26,9 +26,10 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 </main>
 <footer><div class="wrap">AI TECH RADAR · 重要性等级为编辑判断，并非模型能力排名。官方宣称与第三方复测分开标注。<br>本 HTML 采用单文件嵌入 JSON 的格式，后续可按稳定 ID 合并增量内容。由 GitHub 保存版本历史，通过 GitHub Pages 提供固定访问地址。</div></footer>
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
-<script id="radar-data" type="application/json">{
+<script id="radar-data" type="application/json">
+{
   "schemaVersion": 1,
-  "updatedAt": "2026-11-25T18:00:18+08:00",
+  "updatedAt": "2026-11-26T18:00:00+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -430,6 +431,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "通用模型向科学专业子任务扩展，但能力边界与独立验证仍是关键。",
       "study": "关注跨领域泛化、数据污染控制、实验终点与生物安全治理。"
+    },
+    {
+      "id": "2026-11-26",
+      "date": "2026-11-26",
+      "window": "北京时间 2026-11-25 18:00 至 2026-11-26 18:00；论文提交时间已核实。",
+      "summary": "新增 A 级 1 条。其他候选包括 MiniCPM5 专用解码 PR 与 GPU-CPU 推理解耦提案，小时级时间或原始证据不足，暂不正式收录。",
+      "highlights": [
+        "A｜EvoLink-Bench：持续工作空间中的 Agent 知识与能力演化需要分别评估，持久状态更新并不保证后续任务改善。"
+      ],
+      "trend": "Agent 评测正从单次任务成功转向跨任务经验复用与持续状态质量。",
+      "study": "构建带依赖关系的任务流，比较无记忆与持久记忆的成功率、恢复率和经验迁移收益。"
     }
   ],
   "entries": [
@@ -4076,9 +4088,47 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
           "url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/"
         }
       ]
+    },
+    {
+      "id": "arxiv-2611.34400-evolink-bench",
+      "date": "2026-11-25",
+      "published": "2026-11-25 22:00:22 北京时间（arXiv v1 提交）",
+      "organization": "Wei Chen 等",
+      "priority": "A",
+      "topics": [
+        "前沿论文",
+        "Agent"
+      ],
+      "title": "EvoLink-Bench：长程依赖任务流中的 Agent 自我演化评测",
+      "summary": "将持续工作空间和跨任务依赖纳入评测，区分知识更新、执行能力提升和经验复用。",
+      "problem": "独立短任务难以判断 Agent 是否能从历史经验中学习。",
+      "technical": "设置知识层 L1 与能力层 L2，覆盖办公、多轮对话及自动研究工作流，分别观察任务内恢复、持久状态更新和后续经验复用。",
+      "innovations": [
+        "跨任务依赖与持久工作空间",
+        "分离知识与能力演化指标"
+      ],
+      "comparison": "相比独立任务评测，更直接检验历史经验是否改善后续任务。",
+      "evidence": [
+        {
+          "type": "论文作者实验",
+          "text": "五种 Agent 框架、三种基础模型配置、三种持久化条件，选定评测组共 19,635 个计分任务槽；没有框架在两个层级持续领先，状态更新也不必然改善后续表现。"
+        }
+      ],
+      "limitations": [
+        "预印本，尚未独立复现。",
+        "任务槽不等于独立任务数量，不能据此推断生产环境成功率。"
+      ],
+      "recommendation": "对比无记忆、持久记忆和经验复用条件，分别记录任务成功率、状态更新正确性及后续收益。",
+      "sources": [
+        {
+          "title": "arXiv 原始论文及提交时间",
+          "url": "https://arxiv.org/abs/2611.34400"
+        }
+      ]
     }
   ]
-}</script>
+}
+</script>
 <!-- RADAR_DATA_END -->
 <script>
 (function(){
