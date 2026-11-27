@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-26T18:00:00+08:00",
+  "updatedAt": "2026-11-27T18:00:00+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -442,6 +442,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "Agent 评测正从单次任务成功转向跨任务经验复用与持续状态质量。",
       "study": "构建带依赖关系的任务流，比较无记忆与持久记忆的成功率、恢复率和经验迁移收益。"
+    },
+    {
+      "id": "2026-11-27",
+      "date": "2026-11-27",
+      "window": "北京时间 2026-11-26 18:00 至 2026-11-27 18:00；DFly2 开放发布小时未核实。",
+      "summary": "新增 S 级 1 条（DFly2 开放发布，日期确认、小时待核实）。Qwen 自改权重论文首次提交于 11 月 16 日，不作为本期新进展。",
+      "highlights": [
+        "DFly2：复用目标模型稀疏索引及 KV Cache，开放三种目标模型草稿权重。"
+      ],
+      "trend": "推测解码优化从草稿模型自身转向目标与草稿之间的状态复用。",
+      "study": "在匹配单用户速度条件下比较并发吞吐、显存、接受长度及端到端延迟。"
     }
   ],
   "entries": [
@@ -4123,6 +4134,68 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "arXiv 原始论文及提交时间",
           "url": "https://arxiv.org/abs/2611.34400"
+        }
+      ]
+    },
+    {
+      "id": "tencent-angelspec-dfly2-2026-11-26",
+      "date": "2026-11-26",
+      "published": "2026-11-26 官方仓库发布日期；小时未核实。论文 v1 为北京时间 11-26 01:37:49，早于本期窗口。",
+      "organization": "腾讯混元 AI Infra",
+      "priority": "S",
+      "topics": [
+        "推理优化",
+        "开源模型",
+        "模型与架构",
+        "Agent",
+        "AI 工程基础设施"
+      ],
+      "title": "DFly2：共享目标模型稀疏注意力索引与 KV Cache 的推测解码草稿模型",
+      "summary": "11 月 26 日官方仓库宣布完整开放 DFly2 权重、训练代码及技术报告，新增面向 Hy4 flash、DeepSeek-V4.1-Flash 和 GLM-5.3-Flash 的 MoE 草稿模型。",
+      "problem": "长上下文推测解码的草稿模型若维护独立缓存或重新选择注意力位置，会增加显存、预填充和并发成本。",
+      "technical": "每个草稿层复用对应目标层已缓存的 KV 和稀疏索引器选择的位置，进行块并行草稿生成；每个草稿 token 最多关注约 2K 个键，不另建草稿 KV Cache。目标模型仍负责验证草稿。",
+      "innovations": [
+        "同时共享 KV 与 top-k 索引，避免重复选择计算。",
+        "跨三种稀疏目标模型发布草稿权重及训练配置。",
+        "适配长上下文和 Agent 工作负载。"
+      ],
+      "comparison": "相比 DFlash 与 DSpark，重点不是单纯增加草稿长度，而是降低草稿上下文访问成本；与独立缓存方案相比可减少额外缓存，但草稿权重及计算仍占资源。",
+      "evidence": [
+        {
+          "type": "官方论文作者实验",
+          "text": "相对较强基线，平均接受长度在一般任务提高 3.9%–10.5%，长上下文及 Agent 任务提高 10.0%–31.5%。DeepSeek-V4.1-Flash 在匹配单用户解码速度的高并发条件下，两个 64K 测试集吞吐量分别提高 62% 和 81%。"
+        },
+        {
+          "type": "官方发布",
+          "text": "AngelSpec README 记录 11 月 26 日完整开放，并列出三种 MoE 草稿权重。"
+        }
+      ],
+      "limitations": [
+        "尚无独立复现实验；吞吐收益不能直接等同于端到端延迟收益。",
+        "依赖目标模型稀疏注意力结构及服务端集成。",
+        "官方开放日期已确认，具体小时未核实；论文提交早于本期窗口，本期记录的是开放发布而非论文首次提交。"
+      ],
+      "recommendation": "在相同目标模型、硬件、采样设置及上下文长度下对照 DFlash、DSpark 与 DFly2，记录接受长度、TTFT、TPOT、吞吐、显存和输出分布一致性。",
+      "sources": [
+        {
+          "title": "官方 AngelSpec 仓库与发布日志",
+          "url": "https://github.com/Tencent/AngelSpec"
+        },
+        {
+          "title": "原始技术报告",
+          "url": "https://arxiv.org/abs/2611.34776"
+        },
+        {
+          "title": "DeepSeek 草稿权重",
+          "url": "https://huggingface.co/AngelSlim/DS-V4.1-Flash-DFly2-B6"
+        },
+        {
+          "title": "GLM 草稿权重",
+          "url": "https://huggingface.co/AngelSlim/GLM-5.3-Flash-DFly2-B6"
+        },
+        {
+          "title": "Hy4 flash 草稿权重",
+          "url": "https://huggingface.co/AngelSlim/Hy4-flash-DFly2-B6"
         }
       ]
     }
