@@ -26,10 +26,9 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 </main>
 <footer><div class="wrap">AI TECH RADAR · 重要性等级为编辑判断，并非模型能力排名。官方宣称与第三方复测分开标注。<br>本 HTML 采用单文件嵌入 JSON 的格式，后续可按稳定 ID 合并增量内容。由 GitHub 保存版本历史，通过 GitHub Pages 提供固定访问地址。</div></footer>
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
-<script id="radar-data" type="application/json">
-{
+<script id="radar-data" type="application/json">{
   "schemaVersion": 1,
-  "updatedAt": "2026-11-27T18:00:00+08:00",
+  "updatedAt": "2026-11-28T18:04:53+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -453,6 +452,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "推测解码优化从草稿模型自身转向目标与草稿之间的状态复用。",
       "study": "在匹配单用户速度条件下比较并发吞吐、显存、接受长度及端到端延迟。"
+    },
+    {
+      "id": "2026-11-28",
+      "date": "2026-11-28",
+      "window": "北京时间 2026-11-27 18:00 至 2026-11-28 18:00；GitHub 创建范围查询命中，具体小时未返回。",
+      "summary": "新增 2 条工程记录；未检索到证据充分的 S 级新进展。",
+      "highlights": [
+        "拓扑感知 MoE 数据并行：避免跨 DP 张量并行的隐性成本",
+        "HiSparse：索引共享稀疏 MLA 的非对称缓存驻留策略"
+      ],
+      "trend": "推理优化逐渐关注硬件拓扑、缓存驻留与尾延迟的联合权衡。",
+      "study": "比较独立 DP、EP、跨 DP TP 以及分层缓存策略。NVIDIA 自主管理上下文论文为 11 月 25 日旧研究，未重复收录。"
     }
   ],
   "entries": [
@@ -4198,10 +4209,81 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
           "url": "https://huggingface.co/AngelSlim/Hy4-flash-DFly2-B6"
         }
       ]
+    },
+    {
+      "id": "vllm-issue-70494-topology-aware-moe-dp",
+      "date": "2026-11-28",
+      "published": "GitHub 创建时间范围查询命中北京时间 11-27 18:00 至 11-28 18:00；具体时间字段未返回。",
+      "organization": "vLLM 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施",
+        "模型与架构"
+      ],
+      "title": "拓扑感知 MoE 数据并行：避免跨 DP 张量并行的隐性成本",
+      "summary": "社区提出按互连拓扑与显存容量选择独立副本或跨 DP 分片，减少不必要的集合通信。",
+      "problem": "当完整模型能放入单个 TP 组时，跨 DP 的 MoE 张量并行仍可能引入逐层同步、量化权重重排及长预填充阻塞。",
+      "technical": "建议检查 NVLink 连通性和单副本显存预算，在满足容量条件时选择独立 DP 副本，否则保留分片并提示操作者。",
+      "innovations": [
+        "将硬件拓扑与容量纳入并行策略选择。"
+      ],
+      "comparison": "独立副本减少跨 DP 同步，但增加每组权重占用；分片适用于无法容纳完整副本的大模型。",
+      "evidence": [
+        {
+          "type": "社区报告者测试",
+          "text": "Qwen3-30B-A3B-GPTQ-Int4 的 DP=2 默认模式加载耗时 112.24 秒，启用 EP 为 16.65 秒；报告另称双 A800 混合负载 QPS=4 时 P99 ITL 为 355.94 ms。并非独立复现，也不是新方案实测。"
+        }
+      ],
+      "limitations": [
+        "仍是功能提案，未确认合并或发布；显存估算须包含缓存及运行时开销。",
+        "具体创建时间字段未返回，仅有范围查询证据。"
+      ],
+      "recommendation": "对照独立 DP、EP 与跨 DP TP，测量启动时间、P99 ITL、吞吐和显存，分别测试 PCIe 与 NVLink。",
+      "sources": [
+        {
+          "title": "vLLM 原始功能提案 #70494",
+          "url": "https://github.com/vllm-project/vllm/issues/70494"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-70505-hisparse-residency",
+      "date": "2026-11-28",
+      "published": "GitHub 创建时间范围查询命中北京时间 11-27 18:00 至 11-28 18:00；具体时间字段未返回。",
+      "organization": "vLLM 社区",
+      "priority": "B",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "HiSparse：索引共享稀疏 MLA 的非对称缓存驻留策略",
+      "summary": "提议优先保留生成稀疏索引的层的设备缓存，让共享索引层的主机回填与计算重叠。",
+      "problem": "主机回填可能阻塞长上下文解码关键路径。",
+      "technical": "将索引生成层与共享层分组，设置不同的缓存淘汰水位，显存紧张时回退至原有主机读取。",
+      "innovations": [
+        "按层角色区分驻留优先级。"
+      ],
+      "comparison": "相比统一淘汰策略，可能减少关键路径传输，但增加设备驻留压力。",
+      "evidence": [
+        {
+          "type": "RFC 理论估计",
+          "text": "当两层共享一组索引时，作者估计主机到设备传输量可减少约一半的缺失行份额；没有实测性能数据。"
+        }
+      ],
+      "limitations": [
+        "仅 RFC，尚无端到端验证；高并发可能损失批大小。"
+      ],
+      "recommendation": "测量分层缓存命中率、H2D 字节数、TPOT 和并发吞吐。",
+      "sources": [
+        {
+          "title": "vLLM 原始 RFC #70505",
+          "url": "https://github.com/vllm-project/vllm/issues/70505"
+        }
+      ]
     }
   ]
-}
-</script>
+}</script>
 <!-- RADAR_DATA_END -->
 <script>
 (function(){
