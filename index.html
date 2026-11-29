@@ -26,9 +26,10 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 </main>
 <footer><div class="wrap">AI TECH RADAR · 重要性等级为编辑判断，并非模型能力排名。官方宣称与第三方复测分开标注。<br>本 HTML 采用单文件嵌入 JSON 的格式，后续可按稳定 ID 合并增量内容。由 GitHub 保存版本历史，通过 GitHub Pages 提供固定访问地址。</div></footer>
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
-<script id="radar-data" type="application/json">{
+<script id="radar-data" type="application/json">
+{
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T18:04:53+08:00",
+  "updatedAt": "2026-11-29T17:57:16+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -464,6 +465,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "推理优化逐渐关注硬件拓扑、缓存驻留与尾延迟的联合权衡。",
       "study": "比较独立 DP、EP、跨 DP TP 以及分层缓存策略。NVIDIA 自主管理上下文论文为 11 月 25 日旧研究，未重复收录。"
+    },
+    {
+      "id": "2026-11-29",
+      "date": "2026-11-29",
+      "window": "北京时间 2026-11-28 18:00 至 2026-11-29 17:57；GitHub 创建范围查询命中，小时字段缺失。",
+      "summary": "新增 3 条工程记录；无证据充分的 S 级突破。",
+      "highlights": [
+        "QuACK 融合 GEMM：按批大小选择 MLP 融合路径",
+        "Ascend MemFabric：Engram 主机内存卸载与跨引擎共享",
+        "LoRA 强化学习后训练：适配器版本与前缀缓存一致性"
+      ],
+      "trend": "算子融合、异构内存容量与训练推理缓存一致性是本期工程观察，不代表全行业趋势已验证。",
+      "study": "优先复现 QuACK 融合与 Engram 卸载；检查 LoRA 版本缓存隔离。广泛新闻检索返回多为旧研究，未重复收录。"
     }
   ],
   "entries": [
@@ -4281,9 +4295,120 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
           "url": "https://github.com/vllm-project/vllm/issues/70505"
         }
       ]
+    },
+    {
+      "id": "vllm-issue-70539-quack-fused-gemm",
+      "date": "2026-11-29",
+      "published": "GitHub 创建时间范围查询命中 11月28日18:00 至 11月29日17:57（北京时间）；具体创建时间字段未返回。",
+      "organization": "vLLM 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "QuACK 融合 GEMM：按批大小选择 MLP 融合路径",
+      "summary": "将 GEMM、SiLU 门控乘法及可选量化融合，减少中间张量读写。",
+      "problem": "分离算子产生额外显存流量和启动开销。",
+      "technical": "编译图按 token 数阈值选择融合路径，小批保持原路径；固定架构配置，不做运行时自动调优。",
+      "innovations": [
+        "编译范围内按批大小选择融合 epilogue。"
+      ],
+      "comparison": "相比独立 GEMM 与激活算子，减少中间读写，但融合与非融合舍入不同。",
+      "evidence": [
+        {
+          "type": "RFC 作者原型 A/B",
+          "text": "Qwen3 NVFP4 在 B300 的 TTFT 降低10–11%，B200 降低7–9%；c128 TPOT 降低5–6%。H100 AWQ TPOT 降低2–19%。"
+        }
+      ],
+      "limitations": [
+        "尚为 RFC，部分路径依赖 QuACK 后续发布；无独立复现；batch-invariant 模式禁用。"
+      ],
+      "recommendation": "比较融合前后显存流量、TTFT、TPOT 与数值一致性。",
+      "sources": [
+        {
+          "title": "vLLM RFC #70539",
+          "url": "https://github.com/vllm-project/vllm/issues/70539"
+        }
+      ]
+    },
+    {
+      "id": "sglang-issue-53791-engram-memfabric",
+      "date": "2026-11-29",
+      "published": "GitHub 创建时间范围查询命中 11月28日18:00 至 11月29日17:57（北京时间）；具体创建时间字段未返回。",
+      "organization": "SGLang 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "Ascend MemFabric：Engram 主机内存卸载与跨引擎共享",
+      "summary": "将稀疏访问的 Engram 表放入主机 DRAM，通过设备侧查表支持图重放及独立 P/D 引擎共享。",
+      "problem": "大规模 Engram 表占用 HBM，独立 P/D 引擎重复存储也浪费容量。",
+      "technical": "A3 映射主机内存并融合 gather 与反量化；A5 使用 MemFabric entry_gather，复用固定图缓冲区。",
+      "innovations": [
+        "将表所有权与计算角色分离。"
+      ],
+      "comparison": "相对全 HBM 驻留释放设备容量；并非主机内存天然更快。",
+      "evidence": [
+        {
+          "type": "提案作者测试",
+          "text": "11月29日 A5 八 NPU 匹配配置：HBM TPOT 38.183 ms，卸载 38.030 ms（-0.40%）。A3 报告部分原本显存不足的配置可运行，但不同拓扑不可直接比较速度。"
+        }
+      ],
+      "limitations": [
+        "功能提案，未独立复现；成员替换和独立重启尚未支持。"
+      ],
+      "recommendation": "分别评估容量、查表正确性、图重放与端到端延迟。",
+      "sources": [
+        {
+          "title": "SGLang #53791",
+          "url": "https://github.com/sgl-project/sglang/issues/53791"
+        },
+        {
+          "title": "实现跟踪 #52723",
+          "url": "https://github.com/sgl-project/sglang/pull/52723"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-70525-lora-rl-cache-version",
+      "date": "2026-11-29",
+      "published": "GitHub 创建时间范围查询命中 11月28日18:00 至 11月29日17:57（北京时间）；具体创建时间字段未返回。",
+      "organization": "vLLM 社区",
+      "priority": "B",
+      "topics": [
+        "训练与对齐",
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "LoRA 强化学习后训练：适配器版本与前缀缓存一致性",
+      "summary": "统一内存适配器更新接口，避免同名 LoRA 更新后命中旧 KV。",
+      "problem": "RL rollout 每步更新适配器，旧缓存可能污染结果。",
+      "technical": "提议将调用方提供的适配器版本加入缓存键，替代全局缓存清空。",
+      "innovations": [
+        "按适配器版本隔离缓存。"
+      ],
+      "comparison": "比全局清空更精细，但版本管理仍需可靠。",
+      "evidence": [
+        {
+          "type": "社区跟踪",
+          "text": "跟踪报告称内存张量加载已合并 #69229，版本缓存键仍待决定。"
+        }
+      ],
+      "limitations": [
+        "尚无性能实测，公共更新 API 仍为草案。"
+      ],
+      "recommendation": "测试同名更新、跨 worker 同步和旧 KV 隔离。",
+      "sources": [
+        {
+          "title": "vLLM RFC #70525",
+          "url": "https://github.com/vllm-project/vllm/issues/70525"
+        }
+      ]
     }
   ]
-}</script>
+}
+</script>
 <!-- RADAR_DATA_END -->
 <script>
 (function(){
