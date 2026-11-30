@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T17:57:16+08:00",
+  "updatedAt": "2026-11-30T09:56:53Z",
   "issues": [
     {
       "id": "2026-10-25",
@@ -478,6 +478,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "算子融合、异构内存容量与训练推理缓存一致性是本期工程观察，不代表全行业趋势已验证。",
       "study": "优先复现 QuACK 融合与 Engram 卸载；检查 LoRA 版本缓存隔离。广泛新闻检索返回多为旧研究，未重复收录。"
+    },
+    {
+      "id": "2026-11-30",
+      "date": "2026-11-30",
+      "window": "GitHub 创建时间范围查询命中北京时间11月29日18:00至11月30日17:56；具体时间字段缺失。",
+      "summary": "新增 2 条 A 级工程提案；无证据充分的 S 级突破。",
+      "highlights": [
+        "推测解码：独立草稿温度校准",
+        "Hopper NVFP4 KV Cache 解码内核"
+      ],
+      "trend": "推测解码分布校准与低位缓存硬件适配，均需以端到端收益而非局部指标判断。",
+      "study": "优先研究拒绝采样分布一致性及 NVFP4 缓存质量、容量与延迟的权衡。广泛检索发现 BaseRSI 原始研究为11月18日，未作为新论文收录。"
     }
   ],
   "entries": [
@@ -4403,6 +4415,80 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "vLLM RFC #70525",
           "url": "https://github.com/vllm-project/vllm/issues/70525"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-70780-draft-temperature-calibration",
+      "date": "2026-11-30",
+      "published": "GitHub 创建时间范围查询命中北京时间11月29日18:00至11月30日17:56；具体时间字段缺失。",
+      "organization": "vLLM 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "推测解码：独立草稿温度校准",
+      "summary": "无需重新训练，通过调整草稿分布提高随机采样接受率。",
+      "problem": "草稿模型概率分布偏平坦，即使首选 token 一致也可能被拒绝。",
+      "technical": "接受率等于目标与草稿概率分布重叠量；降低草稿温度，并在拒绝采样中使用同一校准分布，目标分布保持不变。",
+      "innovations": [
+        "独立草稿温度配置，不修改目标采样温度。"
+      ],
+      "comparison": "区别于放宽接受阈值，正确实现拒绝采样时保持目标分布。",
+      "evidence": [
+        {
+          "type": "RFC 转述论文结果",
+          "text": "平均接受长度提升3.4%–11.5%，在线吞吐提升5.1%–22.1%；不是 vLLM 集成实测。"
+        }
+      ],
+      "limitations": [
+        "RFC 尚未实现稳定集成；论文时间未独立核验，收录事件为新 RFC。"
+      ],
+      "recommendation": "比较不同温度、接受长度、吞吐及输出分布一致性。",
+      "sources": [
+        {
+          "title": "vLLM RFC #70780",
+          "url": "https://github.com/vllm-project/vllm/issues/70780"
+        },
+        {
+          "title": "RFC 引用论文",
+          "url": "https://arxiv.org/abs/2611.33111"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-70766-hopper-nvfp4-kv",
+      "date": "2026-11-30",
+      "published": "GitHub 创建时间范围查询命中北京时间11月29日18:00至11月30日17:56；具体时间字段缺失。",
+      "organization": "vLLM 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "Hopper NVFP4 KV Cache 解码内核",
+      "summary": "在 H100/H200 上探索兼顾缓存容量和解码速度的4位缓存。",
+      "problem": "现有4位缓存路径可能比 FP8 解码更慢。",
+      "technical": "提议先向 FlashInfer 贡献 Hopper 专用解码内核，再通过可选后端接入 vLLM。",
+      "innovations": [
+        "针对低位缓存的硬件适配，降低解码开销。"
+      ],
+      "comparison": "与 FlashInfer FP8 XQA 对照，容量与解码速度需分别衡量。",
+      "evidence": [
+        {
+          "type": "提案作者原型",
+          "text": "H200 上 Llama-3.1-8B 缓存容量1.78M至2.90M token，批大小至少8时解码步加速1.12–1.64倍；64×32K 场景256输出 token 的整请求仍慢约2%。"
+        }
+      ],
+      "limitations": [
+        "非独立复现；稳态吞吐优势尚未建立，量化质量需另测。"
+      ],
+      "recommendation": "同时测量 TTFT、TPOT、端到端延迟、缓存容量和质量。",
+      "sources": [
+        {
+          "title": "vLLM RFC #70766",
+          "url": "https://github.com/vllm-project/vllm/issues/70766"
         }
       ]
     }
