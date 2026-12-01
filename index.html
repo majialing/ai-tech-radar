@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T09:56:53Z",
+  "updatedAt": "2026-12-01T18:02:46+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -490,6 +490,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "推测解码分布校准与低位缓存硬件适配，均需以端到端收益而非局部指标判断。",
       "study": "优先研究拒绝采样分布一致性及 NVFP4 缓存质量、容量与延迟的权衡。广泛检索发现 BaseRSI 原始研究为11月18日，未作为新论文收录。"
+    },
+    {
+      "id": "2026-12-01",
+      "date": "2026-12-01",
+      "window": "北京时间2026-11-30 18:00至2026-12-01 18:00；GitHub创建时间范围查询命中，具体时间字段缺失；媒体报道日期为11月30日，小时未核实。",
+      "summary": "新增2条A级记录：异步推理内存正确性及AI辅助研发安全控制；无证据充分的S级突破。",
+      "highlights": [
+        "DeepSeek-V4 Prefill 压缩计划的异步内存生命周期问题",
+        "Anthropic 为 AI 辅助下一代模型研发设置等待期"
+      ],
+      "trend": "推理正确性与研发反馈环的可控性均需要可验证的状态边界。",
+      "study": "优先研究CUDA事件与缓冲区生命周期、研发自动化指标和独立评估。其他模型及论文未找到足够可靠的窗口内新增证据。"
     }
   ],
   "entries": [
@@ -4489,6 +4501,81 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "vLLM RFC #70766",
           "url": "https://github.com/vllm-project/vllm/issues/70766"
+        }
+      ]
+    },
+    {
+      "id": "sglang-issue-54367-dsv4-pinned-buffer-lifetime",
+      "date": "2026-12-01",
+      "published": "北京时间2026-11-30 18:00至2026-12-01 18:00；GitHub创建时间范围查询命中，具体时间字段缺失；媒体报道日期为11月30日，小时未核实。",
+      "organization": "SGLang 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "DeepSeek-V4 Prefill 压缩计划的异步内存生命周期问题",
+      "summary": "报告指出异步主机到设备复制与页锁定缓冲区生命周期不匹配，可能造成压缩计划损坏。",
+      "problem": "流水线并行与重叠调度下，旧元数据释放时异步复制可能尚未完成。",
+      "technical": "建议使用 CUDA Event 保留缓冲区直至复制完成，避免全局同步。",
+      "innovations": [
+        "以事件完成状态管理跨语言异步内存所有权。"
+      ],
+      "comparison": "相较全局同步，事件围栏有望保留调度重叠。",
+      "evidence": [
+        {
+          "type": "报告者实验",
+          "text": "8×H20、PP4×TP2 压测，修补后4/4次启动、22/22轮无崩溃；未修补时5/14次启动存活。"
+        }
+      ],
+      "limitations": [
+        "非独立复现；尚未确认补丁合并或稳定发布。"
+      ],
+      "recommendation": "研究 CUDA stream/event、页锁定内存分配器和异步生命周期回归测试。",
+      "sources": [
+        {
+          "title": "SGLang Issue #54367",
+          "url": "https://github.com/sgl-project/sglang/issues/54367"
+        }
+      ]
+    },
+    {
+      "id": "anthropic-2026-11-30-rd-waiting-period",
+      "date": "2026-12-01",
+      "published": "2026-11-30 路透社报道，小时级未核实",
+      "organization": "Anthropic",
+      "priority": "A",
+      "topics": [
+        "模型与架构",
+        "Agent",
+        "AI 工程基础设施"
+      ],
+      "title": "Anthropic 为 AI 辅助下一代模型研发设置等待期",
+      "summary": "宣布新前沿模型用于后继模型研发前等待14天，并推迟下一代预训练至少六周。",
+      "problem": "AI 辅助研发速度可能超过安全评估和监督能力。",
+      "technical": "将研发使用权限与模型能力评估分阶段管理，等待期用于安全检查。",
+      "innovations": [
+        "将研发节奏作为治理控制变量，而非仅控制公开发布。"
+      ],
+      "comparison": "不同于仅在模型上线前评测，措施针对内部研发反馈环。",
+      "evidence": [
+        {
+          "type": "媒体转述公司声明",
+          "text": "路透社11月30日报道14天等待期和预训练推迟至至少次年1月。"
+        }
+      ],
+      "limitations": [
+        "不是新模型或算法发布；未证明等待期足以降低风险；原始声明未直接核实。"
+      ],
+      "recommendation": "研究 AI 研发自动化指标、独立评估及阶段性权限控制。",
+      "sources": [
+        {
+          "title": "Reuters 2026-11-30",
+          "url": "https://www.reuters.com/business/anthropic-adopt-waiting-period-before-using-frontier-ai-improve-future-ai-models-2026-11-30/"
+        },
+        {
+          "title": "AP 报道",
+          "url": "https://apnews.com/article/ef0593546fb705014b86591e35887f81"
         }
       ]
     }
