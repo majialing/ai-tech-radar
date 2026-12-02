@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T18:02:46+08:00",
+  "updatedAt": "2026-12-02T17:57:28+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -502,6 +502,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "推理正确性与研发反馈环的可控性均需要可验证的状态边界。",
       "study": "优先研究CUDA事件与缓冲区生命周期、研发自动化指标和独立评估。其他模型及论文未找到足够可靠的窗口内新增证据。"
+    },
+    {
+      "id": "2026-12-02",
+      "date": "2026-12-02",
+      "window": "北京时间2026-12-01 18:00至2026-12-02 17:57；两篇论文提交时间核实，Amazon公告仅日期核实。",
+      "summary": "新增S级1条、A级2条：世界动作模型训练优化、开放权重工程代理、全双工异步交互。",
+      "highlights": [
+        "Amazon Ergo：面向软件工程的开放权重模型",
+        "Sage-Interaction：全双工多模态交互与异步任务委派",
+        "LeanWAM：世界动作模型的非对称稀疏深度训练"
+      ],
+      "trend": "按Token角色分配计算、按任务时延分离执行路径，体现计算资源与任务结构联合设计。",
+      "study": "优先复现LeanWAM稀疏深度消融，比较Ergo工程任务成本，测试Sage异步委派一致性。其他方向未获得充分窗口内证据。"
     }
   ],
   "entries": [
@@ -4576,6 +4589,120 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "AP 报道",
           "url": "https://apnews.com/article/ef0593546fb705014b86591e35887f81"
+        }
+      ]
+    },
+    {
+      "id": "amazon-ergo-2026-12-01",
+      "date": "2026-12-02",
+      "published": "2026-12-01 官方公告，小时未核实",
+      "organization": "Amazon",
+      "priority": "A",
+      "topics": [
+        "模型与架构",
+        "开源模型",
+        "Agent",
+        "Coding Agent"
+      ],
+      "title": "Amazon Ergo：面向软件工程的开放权重模型",
+      "summary": "Amazon 发布面向企业代理与软件开发的开放权重推理模型。",
+      "problem": "复杂工程任务需要兼顾能力、部署控制和成本。",
+      "technical": "面向代理工作流优化；本次公告未充分披露训练和架构细节。",
+      "innovations": [
+        "开放权重的工程任务模型，强调自主部署。"
+      ],
+      "comparison": "DeepSWE 74.2，Kimi K3.1 Pro 77.9；内部超长任务20.5，仍低于领先闭源模型。",
+      "evidence": [
+        {
+          "type": "厂商评测",
+          "text": "DeepSWE 74.2%；FrontierSWE v2 31.5；内部AI SWE 65.4%。"
+        },
+        {
+          "type": "厂商转引独立榜单",
+          "text": "AutomationBench-AA 70.0；尚未直接核对榜单。"
+        }
+      ],
+      "limitations": [
+        "开放权重不等于完整开源训练流程；具体发布时间未核实；成本与速度需同条件独立验证。"
+      ],
+      "recommendation": "固定代理框架、工具预算和硬件，比较任务成功率、延迟及每成功任务成本。",
+      "sources": [
+        {
+          "title": "Amazon 官方公告",
+          "url": "https://www.aboutamazon.com/amazon-ergo"
+        }
+      ]
+    },
+    {
+      "id": "arxiv-2612.02084-sage-interaction",
+      "date": "2026-12-02",
+      "published": "2026-12-01 23:48:20 北京时间",
+      "organization": "上海人工智能实验室",
+      "priority": "A",
+      "topics": [
+        "模型与架构",
+        "Agent",
+        "前沿论文"
+      ],
+      "title": "Sage-Interaction：全双工多模态交互与异步任务委派",
+      "summary": "实时前端维持语音视频交互，后台异步执行长任务并返回结果。",
+      "problem": "长任务执行阻塞实时对话。",
+      "technical": "多代理角色扮演生成训练数据，采用非对称音视频监督目标，推理时分离实时交互和后台任务。",
+      "innovations": [
+        "异步委派与持续交互联合建模。"
+      ],
+      "comparison": "区别于串行工具调用后才回复的交互方式。",
+      "evidence": [
+        {
+          "type": "论文作者实验",
+          "text": "FD-Bench V1.5 综合80.73，轮次切换1.29秒，委派任务语音启动延迟1.02秒。"
+        }
+      ],
+      "limitations": [
+        "预印本，未独立复现；前端响应延迟不等于后台任务完成时间。"
+      ],
+      "recommendation": "研究打断处理、异步结果回填、任务状态一致性和委派准确率。",
+      "sources": [
+        {
+          "title": "arXiv 原始论文",
+          "url": "https://arxiv.org/abs/2612.02084"
+        }
+      ]
+    },
+    {
+      "id": "arxiv-2612.02077-leanwam",
+      "date": "2026-12-02",
+      "published": "2026-12-01 23:45:13 北京时间",
+      "organization": "LeanWAM 研究团队",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "训练优化",
+        "前沿论文"
+      ],
+      "title": "LeanWAM：世界动作模型的非对称稀疏深度训练",
+      "summary": "减少未来视觉Token经过的网络层数，同时保留未来帧预测监督。",
+      "problem": "世界动作模型继承视频生成骨干的全深度计算，未来Token训练成本高。",
+      "technical": "当前观测持续经过骨干层以支持动作预测；未来Token通过注意力利用逐层更新的观测表征，仅在选定深度更新，采用边界锚定的稀疏深度路由。",
+      "innovations": [
+        "共享骨干内按Token角色分配计算深度，而非删除未来预测目标。",
+        "跨联合预测、逆动力学和仅表征三种动作与未来耦合方式验证。"
+      ],
+      "comparison": "相比全深度未来Token处理，减少冗余训练计算；不同于JEPA潜空间预测，仍保留视频预测监督。",
+      "evidence": [
+        {
+          "type": "论文作者实验",
+          "text": "LIBERO、RoboTwin 2.0及真实机器人操作实验中，报告训练计算成本最高降低至约1/2.04，并改善任务成功率。"
+        }
+      ],
+      "limitations": [
+        "预印本且作者标注研究进行中；最高计算节省不等于所有任务墙钟时间减半；无独立复现。"
+      ],
+      "recommendation": "比较未来Token更新频率、训练FLOPs、墙钟时间、动作成功率及泛化；对照全深度与潜空间预测方案。",
+      "sources": [
+        {
+          "title": "arXiv 原始论文（含代码链接）",
+          "url": "https://arxiv.org/abs/2612.02077"
         }
       ]
     }
