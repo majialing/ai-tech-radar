@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02T17:57:28+08:00",
+  "updatedAt": "2026-12-03T18:03:31+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -515,6 +515,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "按Token角色分配计算、按任务时延分离执行路径，体现计算资源与任务结构联合设计。",
       "study": "优先复现LeanWAM稀疏深度消融，比较Ergo工程任务成本，测试Sage异步委派一致性。其他方向未获得充分窗口内证据。"
+    },
+    {
+      "id": "2026-12-03",
+      "date": "2026-12-03",
+      "window": "北京时间2026-12-02 18:00至2026-12-03 18:00；GitHub范围查询命中，具体创建时间字段缺失。",
+      "summary": "新增A级2条，聚焦推理调度与视觉算子优化。",
+      "highlights": [
+        "Prefill Lane：单进程并发长提示预填充与解码",
+        "视觉MLP维度对齐：以零填充优化BF16推理"
+      ],
+      "trend": "同卡计算与访存重叠、矩阵形状对齐体现硬件感知优化；需同时衡量端到端延迟与正确性。",
+      "study": "复现Prefill Lane的流式延迟与TTFT权衡，以及视觉MLP零填充的数值一致性。其他方向未获得充分窗口内证据；Qwen Code v0.29.2及Transformers v5.25.0发布时间早于窗口，未收录。"
     }
   ],
   "entries": [
@@ -4703,6 +4715,81 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "arXiv 原始论文（含代码链接）",
           "url": "https://arxiv.org/abs/2612.02077"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "published": "GitHub 创建时间范围查询：2026-12-02 10:00 至 2026-12-03 10:00 UTC；具体时间字段缺失",
+      "organization": "vLLM 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "id": "vllm-issue-71553-prefill-lane",
+      "title": "Prefill Lane：单进程并发长提示预填充与解码",
+      "summary": "共享权重和KV缓存的第二执行器将长提示预填充移出主解码路径。",
+      "problem": "长提示分块预填充仍会阻塞正在流式解码的请求。",
+      "technical": "通过异步KV connector复用调度等待状态，第二线程和独立流执行预填充，独立TP通信组避免集合通信交错；ROCm可限制计算单元。",
+      "innovations": [
+        "同进程共享权重与KV缓存",
+        "利用现有异步KV加载状态及失败重算机制"
+      ],
+      "comparison": "区别于跨设备P/D分离，尝试同卡重叠计算密集预填充和访存密集解码。",
+      "evidence": [
+        {
+          "type": "提案作者原型测试",
+          "text": "4×RX 7900 XTX、TP4、Qwen3.5-27B W4A16 MTP，30K提示并发流式请求：1.5→约22输出块/秒，最长间隔865→约65ms，长提示TTFT 15.7→18.4秒。"
+        }
+      ],
+      "limitations": [
+        "RFC及分支原型，未确认主线合并；输出块不是Token；长提示TTFT增加，缺独立复现。"
+      ],
+      "recommendation": "对照分块预填充，测量P99 ITL、TTFT、吞吐及不同并发负载。",
+      "sources": [
+        {
+          "title": "原始RFC",
+          "url": "https://github.com/vllm-project/vllm/issues/71553"
+        },
+        {
+          "title": "草案实现",
+          "url": "https://github.com/vllm-project/vllm/pull/71544"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "published": "GitHub 创建时间范围查询：2026-12-02 10:00 至 2026-12-03 10:00 UTC；具体时间字段缺失",
+      "organization": "vLLM 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "id": "vllm-issue-71537-vision-mlp-alignment",
+      "title": "视觉MLP维度对齐：以零填充优化BF16推理",
+      "summary": "将视觉MLP中间维度3420补齐至3456，改善矩阵乘法效率。",
+      "problem": "非对齐矩阵形状可能导致GPU内核效率下降。",
+      "technical": "加载时对门控和上投影及偏置补零，同时补齐下投影对应列；限定BF16、TP1及特定形状。",
+      "innovations": [
+        "以少量权重内存换取更好的算子形状"
+      ],
+      "comparison": "数学上零填充不改变映射，但浮点执行路径可能不同。",
+      "evidence": [
+        {
+          "type": "提案作者原型测试",
+          "text": "H200上孤立下投影快3.4–3.8倍；Qwen2.5-VL-3B端到端请求吞吐3.10→3.55/s，7B 2.01→2.17/s；32视觉块额外8.4 MiB。"
+        }
+      ],
+      "limitations": [
+        "仅特定硬件形状；7B两条答案字符串变化，40文档评测不足以证明完全等价；未独立复现。"
+      ],
+      "recommendation": "比较GEMM对齐、视觉编码耗时、端到端吞吐和数值一致性。",
+      "sources": [
+        {
+          "title": "原始RFC",
+          "url": "https://github.com/vllm-project/vllm/issues/71537"
         }
       ]
     }
