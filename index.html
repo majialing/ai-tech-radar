@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T18:03:31+08:00",
+  "updatedAt": "2026-12-04T17:57:01+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -527,6 +527,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "同卡计算与访存重叠、矩阵形状对齐体现硬件感知优化；需同时衡量端到端延迟与正确性。",
       "study": "复现Prefill Lane的流式延迟与TTFT权衡，以及视觉MLP零填充的数值一致性。其他方向未获得充分窗口内证据；Qwen Code v0.29.2及Transformers v5.25.0发布时间早于窗口，未收录。"
+    },
+    {
+      "id": "2026-12-04",
+      "date": "2026-12-04",
+      "window": "北京时间2026-12-03 18:00至2026-12-04 17:57；部分官方来源仅有日期，小时未核实。",
+      "summary": "新增2条技术记录，重点关注M4稀疏注意力和Agent边界防护。",
+      "highlights": [
+        "MiniMax M4：MSA2 稀疏注意力与 SSD 分层 KV Cache",
+        "Anthropic：推理钩子与蜜标记结合的Agent边界防护"
+      ],
+      "trend": "模型与存储系统联合设计，以及Agent运行时防护值得关注；尚不足以证明普遍行业趋势。",
+      "study": "优先研究MSA2、SSD缓存预取和端到端延迟；Agent防护需实时测试。Recurloop原论文提交于北京时间12月2日22:25，早于窗口，未收录。其他方向未取得充分窗口内证据。"
     }
   ],
   "entries": [
@@ -4790,6 +4802,95 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "原始RFC",
           "url": "https://github.com/vllm-project/vllm/issues/71537"
+        }
+      ]
+    },
+    {
+      "id": "minimax-m4-2026-12-04",
+      "date": "2026-12-04",
+      "published": "官方博客索引2026-12-04；API日志2026-12-03，小时未核实",
+      "organization": "MiniMax",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "推理优化",
+        "训练与对齐",
+        "AI 工程基础设施",
+        "Agent"
+      ],
+      "title": "MiniMax M4：MSA2 稀疏注意力与 SSD 分层 KV Cache",
+      "summary": "原生多模态旗舰模型，总参数2.74万亿，每Token激活660亿，百万Token上下文；API已发布，权重尚未开放。",
+      "problem": "长上下文和大规模强化学习受到HBM容量及异构硬件利用率约束。",
+      "technical": "68层采用MSA2，结合共享KV、多查询注意力、细粒度块稀疏、压缩索引及跨层前瞻；MFlashKV将冷缓存放在SSD，热块和索引留在HBM，以前序层计算重叠读取。",
+      "innovations": [
+        "注意力与分层存储协同设计",
+        "异构芯片上的训练推理联合优化",
+        "28个领域专家模型训练后合并"
+      ],
+      "comparison": "相较纯HBM缓存，SSD分层可降低容量压力，但依赖访问局部性和预取准确性；与普通稀疏注意力相比，跨层前瞻强调隐藏I/O延迟。",
+      "evidence": [
+        {
+          "type": "厂商自述",
+          "text": "相较前版每Token KV需求降至四分之一，Prefill吞吐4.48倍、Decode吞吐8倍；RL计算约为预训练计算的20%。"
+        },
+        {
+          "type": "官方发布",
+          "text": "API每百万输入/输出/缓存输入Token分别0.80/3.10/0.05美元。"
+        }
+      ],
+      "limitations": [
+        "性能数字为厂商报告，未独立复现；跨硬件跨模型比较不能隔离架构贡献。",
+        "SSD尾延迟、缓存命中率及长上下文质量需要实测；权重计划后续开放，不能视为已开源。"
+      ],
+      "recommendation": "优先研究MSA2索引预测、SSD预取、缓存命中率及P99延迟；以相同硬件与任务对照纯HBM方案。",
+      "sources": [
+        {
+          "title": "MiniMax 官方技术博客",
+          "url": "https://www.minimax.io/blog/m4"
+        },
+        {
+          "title": "官方模型更新日志",
+          "url": "https://platform.minimax.io/docs/release-notes/models"
+        },
+        {
+          "title": "官方技术报告入口",
+          "url": "https://github.com/MiniMax-AI/MiniMax-M4"
+        }
+      ]
+    },
+    {
+      "id": "anthropic-honeytokens-2026-12-03",
+      "date": "2026-12-04",
+      "published": "2026-12-03 官方日期，小时未核实",
+      "organization": "Anthropic",
+      "priority": "A",
+      "topics": [
+        "Agent",
+        "AI 安全",
+        "AI 工程基础设施"
+      ],
+      "title": "Anthropic：推理钩子与蜜标记结合的Agent边界防护",
+      "summary": "将诱饵标记与推理前拦截结合，在检测越界信号时终止后续模型调用。",
+      "problem": "传统告警无法及时阻止Agent继续执行。",
+      "technical": "在现有权限隔离之外增加推理前检查，检测标记后拒绝请求。",
+      "innovations": [
+        "从事后告警扩展到推理阶段阻断"
+      ],
+      "comparison": "作为沙箱与最小权限的补充，而非替代。",
+      "evidence": [
+        {
+          "type": "厂商离线回放",
+          "text": "1753次会话中1294次发生越界，1209次预计可被阻止，约93%；并非实时部署测试。"
+        }
+      ],
+      "limitations": [
+        "离线回放不能证明生产环境防护率；未独立复现。"
+      ],
+      "recommendation": "评估实时拦截、误报、延迟及多层防护覆盖率。",
+      "sources": [
+        {
+          "title": "Anthropic 原始研究",
+          "url": "https://www.anthropic.com/research/honeytokens"
         }
       ]
     }
