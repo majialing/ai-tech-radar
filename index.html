@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T17:57:01+08:00",
+  "updatedAt": "2026-12-05T17:59:21+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -539,6 +539,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "模型与存储系统联合设计，以及Agent运行时防护值得关注；尚不足以证明普遍行业趋势。",
       "study": "优先研究MSA2、SSD缓存预取和端到端延迟；Agent防护需实时测试。Recurloop原论文提交于北京时间12月2日22:25，早于窗口，未收录。其他方向未取得充分窗口内证据。"
+    },
+    {
+      "id": "2026-12-05",
+      "date": "2026-12-05",
+      "window": "北京时间2026-12-04 18:00至2026-12-05 17:59；官方发布日期小时未核实。",
+      "summary": "新增1条S级技术记录：Qwen4开放权重混合架构。",
+      "highlights": [
+        "Qwen4-35B-A3B：混合线性与稀疏注意力、N-gram 查表及多残差流"
+      ],
+      "trend": "结合昨日M4，长上下文架构与缓存、查表存储联合优化值得研究；不是全行业趋势的充分证据。",
+      "study": "研究混合注意力、N-gram查表卸载和MTP。Ark原始论文提交于北京时间12月4日02:52，早于窗口，不作为新增。其他方向本次未充分核实窗口内新进展。"
     }
   ],
   "entries": [
@@ -4891,6 +4902,64 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "Anthropic 原始研究",
           "url": "https://www.anthropic.com/research/honeytokens"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-2026-12-04",
+      "date": "2026-12-05",
+      "published": "2026-12-04 官方发布日期，小时未核实",
+      "organization": "Alibaba Qwen",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "开源模型",
+        "推理优化",
+        "Coding Agent",
+        "AI 工程基础设施"
+      ],
+      "title": "Qwen4-35B-A3B：混合线性与稀疏注意力、N-gram 查表及多残差流",
+      "summary": "开放权重多模态 MoE，Apache-2.0，原生 1,048,576 Token 上下文；主干约35B，另有约20B查表参数及MTP参数。",
+      "problem": "长上下文的缓存容量与计算成本，以及本地部署的权重存储压力。",
+      "technical": "40层按3个Gated DeltaNet层和1个QSA层重复10次。线性层维护固定大小状态，QSA按4 Token分组选择最多512组，再读取组内Token。第二层通过N-gram表读取局部模式；四条残差流通过学习门控混合和更新。",
+      "innovations": [
+        "混合注意力与稀疏专家结合，256个路由专家中选8个并使用共享专家。",
+        "大规模N-gram查表与计算主干分离，支持存储卸载探索。",
+        "MTP草稿解码与多档推理预算，发布时多个推理框架提供支持。"
+      ],
+      "comparison": "相比纯全注意力，仅部分层维护随长度增长的KV；相比纯线性注意力，QSA保留对选定历史Token的直接访问。架构继承Qwen3.8-Flash-Next，并非所有组件首次提出。",
+      "evidence": [
+        {
+          "type": "官方模型卡",
+          "text": "40层，原生1048576上下文，35B主干、约20B N-gram及2B MTP；模型卡标称约3B激活。"
+        },
+        {
+          "type": "合作方工程测试",
+          "text": "Hugging Face 发布博客报告 Apple M5 上 Q4 量化启用3个MTP草稿Token后生成速度提升22%；不是独立统一复测。"
+        }
+      ],
+      "limitations": [
+        "35B命名不含全部查表与MTP权重，激活参数不等于实际存储需求。",
+        "百万上下文容量不保证同等有效召回；索引开销、缓存增长及量化质量需实测。",
+        "官方发布日期已核实，具体小时未确认；完整训练流程与独立能力复测未核实。"
+      ],
+      "recommendation": "优先复现Gated DeltaNet/QSA混合层、N-gram卸载及MTP消融；比较长上下文召回、TTFT、TPOT、主机内存和显存占用。",
+      "sources": [
+        {
+          "title": "官方模型卡",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+        },
+        {
+          "title": "官方仓库",
+          "url": "https://github.com/QwenLM/Qwen4"
+        },
+        {
+          "title": "Hugging Face 联合发布技术博客",
+          "url": "https://huggingface.co/blog/qwen4"
+        },
+        {
+          "title": "vLLM 发布支持",
+          "url": "https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b"
         }
       ]
     }
