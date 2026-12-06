@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-05T17:59:21+08:00",
+  "updatedAt": "2026-12-06T18:00:00+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -550,6 +550,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "结合昨日M4，长上下文架构与缓存、查表存储联合优化值得研究；不是全行业趋势的充分证据。",
       "study": "研究混合注意力、N-gram查表卸载和MTP。Ark原始论文提交于北京时间12月4日02:52，早于窗口，不作为新增。其他方向本次未充分核实窗口内新进展。"
+    },
+    {
+      "id": "2026-12-06",
+      "date": "2026-12-06",
+      "window": "北京时间2026-12-05 18:00至2026-12-06约18:00；来源仅日期级核验",
+      "summary": "新增1条A级技术记录；无充分证据支持S级新增。",
+      "highlights": [
+        "BasinKV 新增 Qwen4 原生 QSA 缓存卸载支持，24GB L4 实现256K上下文。"
+      ],
+      "trend": "模型原生稀疏索引与缓存调度协同值得研究；单项开发者测试不代表行业普遍收益。",
+      "study": "优先复测有界显存缓存、主机卸载及预填充/解码权衡。FantasticML 原始论文12月2日，12月5日博客属后续解读；Forge V2.0 官方文章12月4日，均不作为本期新技术。其他方向未充分核实窗口内新增证据。"
     }
   ],
   "entries": [
@@ -4960,6 +4971,47 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "vLLM 发布支持",
           "url": "https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b"
+        }
+      ]
+    },
+    {
+      "id": "zellige-basinkv-qwen4-2026-12-05",
+      "date": "2026-12-06",
+      "published": "2026-12-05（官方日期，小时未核实）",
+      "organization": "Zellige AI",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施",
+        "模型与架构"
+      ],
+      "title": "BasinKV：Qwen4 原生稀疏索引引导的 KV 卸载",
+      "summary": "BasinKV 新增 llama.cpp Qwen4 支持，利用 QSA 索引限制 GPU 缓存工作集，24GB L4 上实现 256K 上下文。",
+      "problem": "长上下文 KV 缓存与模型权重竞争显存。",
+      "technical": "利用模型已有 QSA 索引选择历史数据，固定 GPU CLOCK 工作集，主机侧 INT8 KV 存储；L4 测试另卸载一层 MoE 路由专家及 PLE 表。",
+      "innovations": [
+        "将模型原生稀疏索引与有界显存缓存结合。"
+      ],
+      "comparison": "相较原始 llama.cpp QSA FP16 缓存，降低显存占用，但预填充吞吐有代价。",
+      "evidence": [
+        {
+          "type": "开发者实测",
+          "text": "L4 256K 峰值21.8 GiB，解码43.6 tok/s；另一轮为38.2 tok/s。原始实现同配置32K OOM。A100 256K 解码77.1对67.2 tok/s，预填充3632对4357 tok/s。"
+        }
+      ],
+      "limitations": [
+        "非独立复现；部分权重位于主机内存，不能理解为全部权重驻留24GB显存。",
+        "有限召回与编码测试不能证明全面质量保持；具体发布时间小时未核实。"
+      ],
+      "recommendation": "复测主机内存、PCIe 流量、TTFT、TPOT、长上下文质量及 INT8/INT4 差异。",
+      "sources": [
+        {
+          "title": "Zellige 原始技术报告",
+          "url": "https://zellige.ai/research/basinkv-qwen4"
+        },
+        {
+          "title": "代码仓库",
+          "url": "https://github.com/zellige-ai/basinkv"
         }
       ]
     }
