@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-06T18:00:00+08:00",
+  "updatedAt": "2026-12-07T17:57:08+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -561,6 +561,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "模型原生稀疏索引与缓存调度协同值得研究；单项开发者测试不代表行业普遍收益。",
       "study": "优先复测有界显存缓存、主机卸载及预填充/解码权衡。FantasticML 原始论文12月2日，12月5日博客属后续解读；Forge V2.0 官方文章12月4日，均不作为本期新技术。其他方向未充分核实窗口内新增证据。"
+    },
+    {
+      "id": "2026-12-07",
+      "date": "2026-12-07",
+      "window": "北京时间2026-12-06 18:00至2026-12-07约17:57",
+      "summary": "新增1条A级技术记录；未充分核实S级新增。",
+      "highlights": [
+        "Qwen Code v0.29.5：会话级 QuickJS、可选受限 Shell、逐 MCP 服务信任控制。"
+      ],
+      "trend": "Agent 工程重点之一是持久状态与权限隔离的协调，尚无统一评测支持性能结论。",
+      "study": "复测会话隔离、MCP 权限及异步恢复。llama.cpp b13043 为常规 schema 修复，不单列；Game-Anything 尚未从第一手来源核实创建时间。其他模型、JEPA、训练优化及论文方向未充分核实窗口内新增证据。"
     }
   ],
   "entries": [
@@ -5012,6 +5023,44 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "代码仓库",
           "url": "https://github.com/zellige-ai/basinkv"
+        }
+      ]
+    },
+    {
+      "id": "qwen-code-v0.29.5-agent-runtime",
+      "date": "2026-12-07",
+      "published": "2026-12-06 15:11（GitHub 显示时间，按 UTC 换算北京时间23:11）",
+      "organization": "Qwen",
+      "priority": "A",
+      "topics": [
+        "Agent",
+        "Coding Agent",
+        "AI 工程基础设施",
+        "AI 安全"
+      ],
+      "title": "Qwen Code v0.29.5：会话级 QuickJS 与托管 Agent 权限隔离",
+      "summary": "新增会话级 JavaScript REPL、可选受限 Shell、逐 MCP 服务信任策略，并改善托管任务恢复。",
+      "problem": "长程 Agent 需要跨调用状态复用，同时限制工具权限并处理异步任务故障。",
+      "technical": "同一活跃会话共享 QuickJS 运行时；可选受限 Shell 使用只读镜像、私有临时存储并禁用网络；扩展可声明逐 MCP 服务信任，由默认拒绝的运营策略控制。Rust 多线程优化会话索引。",
+      "innovations": [
+        "将会话状态复用与工具权限控制结合；托管任务恢复机制处理丢失的确认响应。"
+      ],
+      "comparison": "相比每次调用新建运行时，会话复用可保留状态，但需明确生命周期与隔离边界。",
+      "evidence": [
+        {
+          "type": "官方版本说明",
+          "text": "v0.29.5 发布说明列出 PR #18997、#18155、#19173、#19178 等；未提供统一性能或安全评测。"
+        }
+      ],
+      "limitations": [
+        "受限 Shell 为可选配置，不代表默认隔离；未独立验证实现与安全边界。",
+        "GitHub 显示时间按 UTC 解释，未独立读取 API 时间字段。"
+      ],
+      "recommendation": "测试跨调用状态、会话隔离、MCP 默认拒绝、网络限制及任务恢复；测量索引延迟。",
+      "sources": [
+        {
+          "title": "官方版本说明",
+          "url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.29.5"
         }
       ]
     }
