@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07T17:57:08+08:00",
+  "updatedAt": "2026-12-08T18:03:22+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -572,6 +572,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "Agent 工程重点之一是持久状态与权限隔离的协调，尚无统一评测支持性能结论。",
       "study": "复测会话隔离、MCP 权限及异步恢复。llama.cpp b13043 为常规 schema 修复，不单列；Game-Anything 尚未从第一手来源核实创建时间。其他模型、JEPA、训练优化及论文方向未充分核实窗口内新增证据。"
+    },
+    {
+      "id": "2026-12-08",
+      "date": "2026-12-08",
+      "window": "北京时间2026-12-07 18:00至2026-12-08 18:00（日期级来源存在小时不确定性）",
+      "summary": "新增1条A级技术记录；未充分核实S级新增。",
+      "highlights": [
+        "Hugging Face 六框架 Harness Adapters：有限时间预算下改善任务完成率及工具效率。"
+      ],
+      "trend": "Agent 优化不仅依赖基础模型，也取决于工具循环与训练分布；应联合衡量成功率、时间和成本。",
+      "study": "复现专用 LoRA 与异步 GRPO。MFlashKV 官方开源公告日期为12月7日，但仓库和早期公告已在窗口前出现，且M4架构此前已收录，本期不重复计入；Gemini 会话中途指令更新官方日期为12月3日，排除。其他模型、JEPA、计算机操作和论文方向未充分核实窗口内新增证据。"
     }
   ],
   "entries": [
@@ -5061,6 +5072,44 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "官方版本说明",
           "url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.29.5"
+        }
+      ]
+    },
+    {
+      "id": "hf-harness-adapters-six-inkling-2026-12-07",
+      "date": "2026-12-08",
+      "published": "2026-12-07（官方日期，具体小时未核实）",
+      "organization": "Hugging Face",
+      "priority": "A",
+      "topics": [
+        "Agent",
+        "Coding Agent",
+        "训练优化",
+        "开源模型"
+      ],
+      "title": "Harness Adapters：面向六种 Agent 框架的专用 LoRA 强化学习",
+      "summary": "冻结基础模型，在实际工具循环内训练专用适配器，改善有限时间预算下的任务完成率与工具效率。",
+      "problem": "同一模型在不同工具接口、提示和执行循环下表现不同，通用训练未必充分适配目标框架。",
+      "technical": "在沙箱内执行原有 harness，代理记录生成 token，验证器评估结果，异步 GRPO 更新 LoRA；成功轨迹的奖励兼顾工具调用效率。按目标模型筛选有组内奖励差异的任务，并按任务家族隔离训练与评测。",
+      "innovations": [
+        "六种框架适配实验与公开训练配方；按目标模型筛选具有相对学习信号的任务。"
+      ],
+      "comparison": "与通用模型相比，专用适配器在固定时间预算下更有优势；延长时间后基础模型可能追平。方法此前已公开，本期新增的是六框架实验与配方。",
+      "evidence": [
+        {
+          "type": "作者实验",
+          "text": "Inkling 2 Mini 在 Pi、Terminal-Bench 2.1 的89项任务中，每题三次尝试、每次限时1小时，至少一次成功比例从56.2%升至70.8%；四小时预算下基础模型追平，但适配器输出 token 少38%、工具调用少22%。Hermes 在50项 SWE-bench Pro hard 任务中至少一次成功数为42对36。"
+        }
+      ],
+      "limitations": [
+        "非独立复现；至少一次成功不等于 pass@1；效果依赖框架、任务分布和时间预算。",
+        "官方发布日期为12月7日，小时级时间未核实，按日期级证据暂收录。"
+      ],
+      "recommendation": "固定模型与任务，比较不同 harness 的 pass@1、pass@3、耗时、token 和工具调用；按任务家族划分数据，复现异步 GRPO 与 LoRA。",
+      "sources": [
+        {
+          "title": "Hugging Face 官方技术报告",
+          "url": "https://huggingface.co/blog/harness-adapters-for-all"
         }
       ]
     }
