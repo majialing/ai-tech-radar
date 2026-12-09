@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T18:03:22+08:00",
+  "updatedAt": "2026-12-09T18:01:04+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -583,6 +583,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "Agent 优化不仅依赖基础模型，也取决于工具循环与训练分布；应联合衡量成功率、时间和成本。",
       "study": "复现专用 LoRA 与异步 GRPO。MFlashKV 官方开源公告日期为12月7日，但仓库和早期公告已在窗口前出现，且M4架构此前已收录，本期不重复计入；Gemini 会话中途指令更新官方日期为12月3日，排除。其他模型、JEPA、计算机操作和论文方向未充分核实窗口内新增证据。"
+    },
+    {
+      "id": "2026-12-09",
+      "date": "2026-12-09",
+      "window": "北京时间2026-12-08 18:00至2026-12-09 18:00；官方日期级证据，小时未核实",
+      "summary": "新增2条技术记录，重点为Atlas技术报告及Nano Banana 3。",
+      "highlights": [
+        "Atlas 技术报告：逐帧自回归扩散统一三维重建与生成",
+        "Nano Banana 3：对象级编辑、图层分解与可编辑 SVG"
+      ],
+      "trend": "空间生成与图像编辑正在向可控结构和跨视角一致性发展；这是编辑分析。",
+      "study": "优先研究Atlas相机编码和尺度锚点，再测试图层编辑一致性。Meta Muse Ember 1.1仅找到二手线索，暂不收录；其他模型、Agent、推理训练及基础设施未充分核实窗口内新证据，检索覆盖有限。"
     }
   ],
   "entries": [
@@ -5110,6 +5122,87 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "Hugging Face 官方技术报告",
           "url": "https://huggingface.co/blog/harness-adapters-for-all"
+        }
+      ]
+    },
+    {
+      "id": "worldlabs-atlas-technical-report-2026-12-08",
+      "date": "2026-12-09",
+      "published": "2026-12-08（官方日期，小时未核实）",
+      "organization": "World Labs",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "前沿论文",
+        "世界模型",
+        "多模态"
+      ],
+      "title": "Atlas 技术报告：逐帧自回归扩散统一三维重建与生成",
+      "summary": "12月8日首次披露技术报告；模型本身9月已介绍、11月已开放产品和API。本期收录新技术证据而非重复发布。",
+      "problem": "三维重建要求忠实于观测，生成要求补全未知场景；两者都需要跨视角一致性，传统方案常分别训练。",
+      "technical": "将世界表示为带相机位姿和时间信息的图像集合，逐帧扩散去噪以此前观测或生成帧为条件。RICE 相机编码支持不同相机，尺度锚点处理单视角尺度歧义。先用二维图像和视频预训练，再用深度数据后训练 Atlas-3D，输出深度和 Gaussian splats。",
+      "innovations": [
+        "用输入约束强弱统一重建与生成任务。",
+        "逐帧自回归扩散与相机、时间条件联合建模。",
+        "二维预训练向显式三维预测迁移。"
+      ],
+      "comparison": "与专用三维重建模型相比，Atlas 同时处理稀疏观测和开放生成；与 JEPA 潜空间预测不同，它以视图扩散生成作为主要机制，不应归类为 JEPA。",
+      "evidence": [
+        {
+          "type": "作者报告",
+          "text": "官方报告称在多数新视角合成设置中优于既有方法，深度后训练后超过部分专用重建模型。本期未核实具体指标表，不引用未核实数字。"
+        }
+      ],
+      "limitations": [
+        "自回归生成可能积累误差，长程一致性及推理成本需独立评测。",
+        "代码与权重计划2027年初发布，目前不能视为开放权重。",
+        "具体发布小时未核实；暂无本期独立复现。"
+      ],
+      "recommendation": "优先研究 RICE、尺度锚点、逐帧条件扩散及二维预训练消融；比较稀疏视角重建、长程一致性、深度误差和生成成本。",
+      "sources": [
+        {
+          "title": "World Labs 官方技术报告",
+          "url": "https://worldlabs.ai/blog/atlas-paper"
+        },
+        {
+          "title": "此前模型介绍",
+          "url": "https://worldlabs.ai/blog/atlas"
+        }
+      ]
+    },
+    {
+      "id": "google-nano-banana-3-2026-12-08",
+      "date": "2026-12-09",
+      "published": "2026-12-08（官方日期，小时未核实）",
+      "organization": "Google DeepMind",
+      "priority": "A",
+      "topics": [
+        "模型与架构",
+        "多模态",
+        "图像生成"
+      ],
+      "title": "Nano Banana 3：对象级编辑、图层分解与可编辑 SVG",
+      "summary": "新图像模型支持局部对象编辑、遮挡区域补全、透明背景及可编辑矢量输出。",
+      "problem": "平面图像生成难以保留未编辑区域和可复用设计结构。",
+      "technical": "官方披露对象边界识别、图层分解及遮挡内容补全能力；API或Flow可请求SVG。内部网络结构和训练配方未公开。",
+      "innovations": [
+        "从整图生成转向对象及图层级操作。"
+      ],
+      "comparison": "相较整图重生成，结构化输出有望降低反复编辑成本，但尚缺统一对照。",
+      "evidence": [
+        {
+          "type": "官方功能说明",
+          "text": "原生1K/2K输出，可放大至4K/8K；支持透明背景和多轮编辑。8K并非原生生成分辨率。"
+        }
+      ],
+      "limitations": [
+        "无独立统一评测；架构未公开；发布小时未核实。"
+      ],
+      "recommendation": "测试遮罩外像素变化、遮挡补全质量、多轮一致性和SVG可编辑性。",
+      "sources": [
+        {
+          "title": "Google 官方模型公告",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
         }
       ]
     }
