@@ -26,10 +26,9 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 </main>
 <footer><div class="wrap">AI TECH RADAR · 重要性等级为编辑判断，并非模型能力排名。官方宣称与第三方复测分开标注。<br>本 HTML 采用单文件嵌入 JSON 的格式，后续可按稳定 ID 合并增量内容。由 GitHub 保存版本历史，通过 GitHub Pages 提供固定访问地址。</div></footer>
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
-<script id="radar-data" type="application/json">
-{
+<script id="radar-data" type="application/json">{
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T18:01:04+08:00",
+  "updatedAt": "2026-12-10T17:58:00+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -595,6 +594,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "空间生成与图像编辑正在向可控结构和跨视角一致性发展；这是编辑分析。",
       "study": "优先研究Atlas相机编码和尺度锚点，再测试图层编辑一致性。Meta Muse Ember 1.1仅找到二手线索，暂不收录；其他模型、Agent、推理训练及基础设施未充分核实窗口内新证据，检索覆盖有限。"
+    },
+    {
+      "id": "2026-12-10",
+      "date": "2026-12-10",
+      "window": "北京时间2026-12-09 18:00至2026-12-10约17:58；官方日期级证据，小时未核实",
+      "summary": "新增1条技术记录，重点为Coding Agent记忆检索评测。",
+      "highlights": [
+        "recall-eval：676个问题、消息级证据及检索预算评价"
+      ],
+      "trend": "编辑分析：Agent记忆需要同时优化证据召回、上下文范围及成本，而非单纯扩大上下文。",
+      "study": "优先复现recall-eval。TraCT与QScientist原始论文提交于12月8日UTC，早于本期窗口，不计新增。其他模型、JEPA、计算机操作、训练及基础设施方向未充分核实窗口内新证据，覆盖有限。"
     }
   ],
   "entries": [
@@ -5205,10 +5215,51 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
           "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
         }
       ]
+    },
+    {
+      "id": "hf-recall-eval-2026-12-09",
+      "date": "2026-12-10",
+      "published": "2026-12-09（官方日期，小时未核实）",
+      "organization": "Hugging Face",
+      "priority": "A",
+      "topics": [
+        "Agent",
+        "Coding Agent",
+        "前沿论文",
+        "工程基础设施"
+      ],
+      "title": "recall-eval：面向真实 Coding Agent 轨迹的跨会话记忆评测",
+      "summary": "676个问题、六组数据、三种语言，使用消息级证据评估记忆检索，而非仅评价最终回答。",
+      "problem": "工具调用及结果占据大量轨迹，答案常与问题关键词分离，普通聊天记忆评测难以覆盖。",
+      "technical": "提供固定版本会话轨迹、消息级标准答案及评分器。funes结合语义与关键词检索、对话交换边界扩展、交叉编码器重排及不同消息类型候选配额。",
+      "innovations": [
+        "将真实编码轨迹中的决策、调查和验证结论作为检索目标，同时记录返回文本长度。"
+      ],
+      "comparison": "相比单消息BM25，结合上下文的检索能找到不直接包含问题关键词的证据。",
+      "evidence": [
+        {
+          "type": "作者实验",
+          "text": "四组编码轨迹中BM25前30候选漏掉19%至33%的答案；funes的found@8为82%至92%，上下文扩展贡献15至30个百分点。"
+        }
+      ],
+      "limitations": [
+        "funes针对该数据集调优，不能视为独立泛化验证。",
+        "发布日期小时未核实；检索命中不等于最终任务成功。"
+      ],
+      "recommendation": "固定候选数量和返回字符预算，比较BM25、混合检索、上下文扩展与重排，使用独立项目轨迹复测。",
+      "sources": [
+        {
+          "title": "官方技术报告",
+          "url": "https://huggingface.co/blog/recall-eval"
+        },
+        {
+          "title": "评测数据与代码",
+          "url": "https://huggingface.co/datasets/huggingface/recall-eval"
+        }
+      ]
     }
   ]
-}
-</script>
+}</script>
 <!-- RADAR_DATA_END -->
 <script>
 (function(){
