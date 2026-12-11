@@ -26,9 +26,10 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 </main>
 <footer><div class="wrap">AI TECH RADAR · 重要性等级为编辑判断，并非模型能力排名。官方宣称与第三方复测分开标注。<br>本 HTML 采用单文件嵌入 JSON 的格式，后续可按稳定 ID 合并增量内容。由 GitHub 保存版本历史，通过 GitHub Pages 提供固定访问地址。</div></footer>
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
-<script id="radar-data" type="application/json">{
+<script id="radar-data" type="application/json">
+{
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10T17:58:00+08:00",
+  "updatedAt": "2026-12-11T18:03:20+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -605,6 +606,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：Agent记忆需要同时优化证据召回、上下文范围及成本，而非单纯扩大上下文。",
       "study": "优先复现recall-eval。TraCT与QScientist原始论文提交于12月8日UTC，早于本期窗口，不计新增。其他模型、JEPA、计算机操作、训练及基础设施方向未充分核实窗口内新证据，覆盖有限。"
+    },
+    {
+      "id": "2026-12-11",
+      "date": "2026-12-11",
+      "window": "北京时间2026-12-10 18:00至2026-12-11 18:00；日期级证据，小时未核实",
+      "summary": "新增1条A级技术：Google专用语音识别模型。",
+      "highlights": [
+        "Gemini Transcribe 1 / Live 1：批量与实时识别分工。"
+      ],
+      "trend": "编辑分析：级联语音Agent需要联合优化识别准确率、实体识别与延迟。",
+      "study": "优先复测语音识别。Ai2下一代Olmo采用Cloud TPU训练，计划2027年初发布，尚无完整结果：https://huggingface.co/blog/allenai/google-cloud-neurips 。Nemotron训练数据综述并非新数据发布：https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models 。其他方向检索覆盖有限，未充分核实新增证据。"
     }
   ],
   "entries": [
@@ -5257,9 +5269,47 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
           "url": "https://huggingface.co/datasets/huggingface/recall-eval"
         }
       ]
+    },
+    {
+      "id": "google-gemini-transcribe-1-live-2026-12-10",
+      "date": "2026-12-11",
+      "published": "2026-12-10（官方日期，小时未核实）",
+      "organization": "Google",
+      "priority": "A",
+      "topics": [
+        "模型与架构",
+        "Agent",
+        "工程基础设施"
+      ],
+      "title": "Gemini Transcribe 1 与 Live 1：面向批处理和实时语音 Agent 的专用识别模型",
+      "summary": "实时版支持88种语言及8kHz电话音频；批处理版支持93种语言及最长8小时录音。",
+      "problem": "实时语音代理需要低延迟及噪声鲁棒性，长录音则需要时间戳与说话人区分。",
+      "technical": "分别提供流式与批量识别接口，均支持最多1000个自定义术语；批处理提供词级时间戳，15分钟以内录音支持最多8位说话人。",
+      "innovations": [
+        "按实时和长录音工作负载拆分模型，兼顾领域词汇识别。"
+      ],
+      "comparison": "相比Gemini 3.5 Transcribe，官方引用Artificial Analysis批量WER由2.6%降至2.2%。",
+      "evidence": [
+        {
+          "type": "官方引用外部评测（未直接复核）",
+          "text": "Artificial Analysis流式WER 2.6%，批量WER 2.2%；Voice Arena流式词错误率及实体准确率排名第一。"
+        }
+      ],
+      "limitations": [
+        "网络架构及训练配方未披露；外部评测原始数据未独立复核。",
+        "官方发布日期小时未核实，按日期级证据收录。"
+      ],
+      "recommendation": "分别测试流式首字延迟、最终转录延迟、实体准确率、噪声及中文识别；批量测试说话人区分与时间戳。",
+      "sources": [
+        {
+          "title": "Google官方公告",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/"
+        }
+      ]
     }
   ]
-}</script>
+}
+</script>
 <!-- RADAR_DATA_END -->
 <script>
 (function(){
