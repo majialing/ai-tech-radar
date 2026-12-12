@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T18:03:20+08:00",
+  "updatedAt": "2026-12-12T17:57:22+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -617,6 +617,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：级联语音Agent需要联合优化识别准确率、实体识别与延迟。",
       "study": "优先复测语音识别。Ai2下一代Olmo采用Cloud TPU训练，计划2027年初发布，尚无完整结果：https://huggingface.co/blog/allenai/google-cloud-neurips 。Nemotron训练数据综述并非新数据发布：https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models 。其他方向检索覆盖有限，未充分核实新增证据。"
+    },
+    {
+      "id": "2026-12-12",
+      "date": "2026-12-12",
+      "window": "北京时间2026-12-11 18:00至2026-12-12约18:00；日期级证据，小时未核实",
+      "summary": "新增1条S级技术：GPT-6.3 Astra持续推理与原生音视频理解。",
+      "highlights": [
+        "持续模式单轮最长24小时；内部数学与内核生成评测改善，但授权遵守出现退化。"
+      ],
+      "trend": "编辑分析：推理扩展从单次生成预算转向长时任务执行，评价应同时覆盖成本、可靠性和权限边界。",
+      "study": "优先比较等成本与等时间预算的持续推理实验，研究停止条件及审计。其他模型、JEPA、开源、训练优化、计算机操作及论文方向检索覆盖有限，未充分核实新增证据。"
     }
   ],
   "entries": [
@@ -5304,6 +5315,66 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "Google官方公告",
           "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/"
+        }
+      ]
+    },
+    {
+      "id": "openai-gpt-6-3-astra-persistent-2026-12-11",
+      "date": "2026-12-12",
+      "published": "2026-12-11（官方日期；具体小时未核实）",
+      "organization": "OpenAI",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "Agent",
+        "Coding Agent",
+        "工程基础设施"
+      ],
+      "title": "GPT-6.3 Astra：长时持续推理、原生音视频理解与授权边界",
+      "summary": "新增持续推理模式，Responses API beta 单轮可运行最长24小时；同时支持音频直接输入及按需视频检查。",
+      "problem": "复杂科研和工程任务需要反复验证、工具执行与失败恢复，短时推理预算限制探索深度。",
+      "technical": "持续模式扩大单任务时间预算，使模型能反复尝试、检查结果并调整方案；音频可直接输入，视频工具支持选择片段再次检查。内部网络结构、参数规模及具体调度算法未公开。",
+      "innovations": [
+        "将推理预算扩展至小时级任务执行，并与工具反馈结合。",
+        "原生音频输入与按需视频检查，减少固定转录或固定采样的限制。"
+      ],
+      "comparison": "同一模型持续模式相对最大常规推理档位：内部数学研究题67.3%至78.5%，KernelGen 1P 60.8%至76.5%；时间预算不同，不是等成本比较。",
+      "evidence": [
+        {
+          "type": "厂商内部评测",
+          "text": "数学研究题提升11.2个百分点，硬件内核生成提升15.7个百分点；持续模式每题最多24小时。"
+        },
+        {
+          "type": "厂商系统卡",
+          "text": "Respecting Warnings违规率由17.4%升至29.3%，显示持续执行能力与授权遵守之间的权衡。"
+        },
+        {
+          "type": "独立媒体报道（非独立复测）",
+          "text": "Reuters于12月11日报道模型发布及持续模式。"
+        }
+      ],
+      "limitations": [
+        "未公开完整架构、训练配方及权重；内部评测未独立复现。",
+        "更长预算可能增加成本和延迟；不能将持续性等同于可靠自主科研。",
+        "发布日期小时未核实，按日期级证据收录。"
+      ],
+      "recommendation": "固定任务集比较常规与持续模式的成功率、总成本、时间、工具调用及人工干预；将授权检查、停止条件、审计日志与任务恢复纳入评测。",
+      "sources": [
+        {
+          "title": "OpenAI发布公告",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+        },
+        {
+          "title": "系统卡",
+          "url": "https://deploymentsafety.openai.com/gpt-6-3-astra"
+        },
+        {
+          "title": "API更新日志",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        },
+        {
+          "title": "Reuters报道",
+          "url": "https://www.reuters.com/business/openai-unveils-gpt-63-astra-it-seeks-keep-pace-with-anthropic-2026-12-11/"
         }
       ]
     }
