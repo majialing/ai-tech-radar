@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-13T17:58:20+08:00",
+  "updatedAt": "2026-12-14T17:58:00+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -641,6 +641,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：多Agent通信、真实设备操作和本地语音执行值得跟踪，但工程演示不等于可靠性证据。DeepSeek、Qwen、OpenAI、Anthropic、Google、Meta、JEPA、训练优化及论文方向本期检索有限，未核实窗口内新增。",
       "study": "比较单Agent与多Agent的等成本成功率；对设备操作评测状态识别、操作成功率及授权边界；对本地语音链评测端到端延迟和资源占用。"
+    },
+    {
+      "id": "2026-12-14",
+      "date": "2026-12-14",
+      "window": "北京时间2026-12-13 18:00至2026-12-14约17:58",
+      "summary": "本期未充分核实窗口内新增S/A/B级技术；三项研究与工程观察，不计新增。",
+      "highlights": [
+        "Qwen-Image-2.1 https://arxiv.org/abs/2612.18943 ：作者提出RGB/RGBA潜空间对齐与混合粒度因果注意力，缓存参考图及指令；八张1024×1024参考图条件下报告相对全注意力6.70倍端到端加速。原始提交北京时间12月12日02:09，早于窗口；未独立复现。",
+        "Lento 1.0 https://arxiv.org/abs/2612.18627 ：基于Qwen3.8-27B，以6600条模拟轨迹监督微调，研究最小完备机器人接口与闭环反馈；作者报告真实设备端到端延迟0.89秒（不含网络）。原始提交北京时间12月11日22:56，早于窗口。",
+        "Databricks Omnigent 多模型代码审查：https://ai.engineer/talks/TqWEJhxcWzk-agentic-code-review-omnigent ；12月13日20:48 UTC媒体报道 https://www.startuphub.ai/ai-news/artificial-intelligence/2026/databricks-demoed-multi-model-review-at-scale 。演示并行审查与权限策略；4401个PR是9月2日至10月27日的项目活动统计，不是独立评测样本。框架6月已发布，演示首次公开时间未核实，不计新增。"
+      ],
+      "trend": "编辑分析：静态条件缓存、精简动作接口、跨模型审查分别优化生成计算、机器人控制与软件工程可靠性。DeepSeek、OpenAI、Anthropic、Google、Meta、JEPA及训练优化方向检索有限，未充分核实窗口内新增。",
+      "study": "比较全注意力与静态KV缓存的等质量延迟；对机器人接口做动作集合与闭环反馈消融并计入网络延迟；对多模型代码审查测量真实缺陷召回、误报及成本。"
     }
   ],
   "entries": [
