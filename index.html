@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-14T17:58:00+08:00",
+  "updatedAt": "2026-12-15T18:03:28+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -654,6 +654,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：静态条件缓存、精简动作接口、跨模型审查分别优化生成计算、机器人控制与软件工程可靠性。DeepSeek、OpenAI、Anthropic、Google、Meta、JEPA及训练优化方向检索有限，未充分核实窗口内新增。",
       "study": "比较全注意力与静态KV缓存的等质量延迟；对机器人接口做动作集合与闭环反馈消融并计入网络延迟；对多模型代码审查测量真实缺陷召回、误报及成本。"
+    },
+    {
+      "id": "2026-12-15",
+      "date": "2026-12-15",
+      "window": "北京时间2026-12-14 18:00至2026-12-15 18:00；部分官方来源仅日期级证据",
+      "summary": "新增3条：DeepSeek与Skydive实时执行优化、IBM程序化推理。",
+      "highlights": [
+        "DeepSeek V4.1-Flash-1214：并行工具调用与长程电脑操作：新检查点沿用 deepseek-flash API，官方称由 NVIDIA 与昇腾950DT联合训练，模型卡标注MIT许可证。 https://api-docs.deepseek.com/news/news261214/",
+        "Skydive：连续桌面视频与流式音频驱动的实时电脑操作：macOS桌面端推出可实时语音或文字控制的电脑操作功能，首批面向指定Pro地区及Business Premium。 https://openai.com/index/meet-skydive/",
+        "ProgInf：将请求编译成可自检与局部修复的程序：本期收录技术演示与实验披露，不将较早预印本视为新论文。 https://huggingface.co/blog/ibm-research/programmatic-inference"
+      ],
+      "trend": "编辑分析：Agent效率从token吞吐扩展至工具等待、连续感知与局部验证。Qwen、Anthropic、Google、Meta、JEPA及其他论文与训练基础设施方向检索有限，未充分核实其他窗口内进展。",
+      "study": "固定任务和预算，分别对比并行工具调用、连续视觉反馈、程序化校验与局部修复；记录成功率、墙钟时间、费用和授权遵守。"
     }
   ],
   "entries": [
@@ -5401,6 +5414,170 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "Reuters报道",
           "url": "https://www.reuters.com/business/openai-unveils-gpt-63-astra-it-seeks-keep-pace-with-anthropic-2026-12-11/"
+        }
+      ]
+    },
+    {
+      "id": "deepseek-v41-flash-1214-2026-12-14",
+      "date": "2026-12-15",
+      "published": "2026-12-14（官方日期；媒体报道北京时间12月15日01:32）",
+      "organization": "DeepSeek",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "开放权重",
+        "Coding Agent",
+        "计算机操作",
+        "推理优化"
+      ],
+      "title": "DeepSeek V4.1-Flash-1214：并行工具调用与长程电脑操作",
+      "summary": "新检查点沿用 deepseek-flash API，官方称由 NVIDIA 与昇腾950DT联合训练，模型卡标注MIT许可证。",
+      "problem": "长程Agent的墙钟时间受串行工具往返限制；输出token数并不能完整反映执行效率。",
+      "technical": "官方称在相近输出长度下并行发起工具调用，减少等待轮次；借助外部Agent框架和电脑操作后端完成视觉反馈与动作执行。未公开本次训练完整配方或异构训练调度细节。",
+      "innovations": [
+        "优化性能与墙钟时间的权衡，而非只压缩输出。",
+        "加强GUI操作及跨框架集成；模型卡提供编码参考实现。",
+        "官方披露异构芯片联合训练及MIT权重许可。"
+      ],
+      "comparison": "同一模型卡中1214与1017的Terminal-Bench 4.1为61.1对39.2，OSWorld V2.1离线子集为83.3对74.9。并行工具适合独立调用，依赖链仍需串行；这是编辑分析。",
+      "evidence": [
+        {
+          "type": "厂商评测",
+          "text": "Terminal-Bench Science 0.1为46.5对11.3；SWE-sweep为13.1对4.9。编码评测采用Claude Code框架。"
+        },
+        {
+          "type": "厂商评测",
+          "text": "OSWorld离线子集82题；THU-ResearchMath为65道私有研究题，得分65.7。"
+        },
+        {
+          "type": "官方模型卡",
+          "text": "MIT许可，提供本地推理说明；未实际下载权重验证。"
+        },
+        {
+          "type": "独立媒体报道（非复测）",
+          "text": "VentureBeat于12月14日09:32 PT报道发布。"
+        }
+      ],
+      "limitations": [
+        "没有独立复测；跨模型分数可能使用不同框架或子集。",
+        "未披露完整训练数据、异构通信细节和统一成本测试。",
+        "官方发布时间小时未确认，媒体报道落在窗口内。"
+      ],
+      "recommendation": "固定模型版本、框架、任务和权限，对比串行与并行工具调度的成功率、P50/P95耗时、费用及副作用；对有依赖的操作采用显式依赖图。",
+      "sources": [
+        {
+          "title": "官方更新",
+          "url": "https://api-docs.deepseek.com/news/news261214/"
+        },
+        {
+          "title": "官方模型卡",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+        },
+        {
+          "title": "官方更新日志",
+          "url": "https://api-docs.deepseek.com/zh-cn/updates/"
+        },
+        {
+          "title": "VentureBeat报道",
+          "url": "https://venturebeat.com/technology/deepseek-v4-1-flash-1214-arrives-as-open-weights-under-mit-license-with-autonomous-desktop-control"
+        }
+      ]
+    },
+    {
+      "id": "openai-skydive-2026-12-14",
+      "date": "2026-12-15",
+      "published": "2026-12-14（官方日期；具体小时未核实）",
+      "organization": "OpenAI",
+      "priority": "S",
+      "topics": [
+        "计算机操作",
+        "视觉 Agent",
+        "语音与多模态",
+        "推理基础设施",
+        "Agent 安全"
+      ],
+      "title": "Skydive：连续桌面视频与流式音频驱动的实时电脑操作",
+      "summary": "macOS桌面端推出可实时语音或文字控制的电脑操作功能，首批面向指定Pro地区及Business Premium。",
+      "problem": "传统截图—推理—动作—再截图的闭环存在重复采集与等待开销，难以实现实时人机协作。",
+      "technical": "将桌面画面连续传入模型，动作执行期间仍可感知屏幕；语音以流式音频token输入。同步优化推理与桌面连接层，并在动作执行前进行实时安全检查。",
+      "innovations": [
+        "连续感知替代按需截图轮询。",
+        "语音、视觉、动作反馈可在同一交互过程中进行。",
+        "支持用户输入优先、即时中断及部分敏感操作确认。"
+      ],
+      "comparison": "同一GPT-6.1 Terra模型的旧电脑操作与新系统相比，官方报告动作响应提速17倍（Default）或26倍（Fastest）；OSWorld 2.1任务约11分钟降至2分钟，准确率相近。动作延迟与整任务耗时不是同一指标。",
+      "evidence": [
+        {
+          "type": "厂商内部评测",
+          "text": "OSWorld 2.1任务耗时约缩短5.5倍；动作响应倍数来自单独测试。"
+        },
+        {
+          "type": "官方产品公告",
+          "text": "macOS首发；用户可通过鼠标接管或快捷键停止。"
+        }
+      ],
+      "limitations": [
+        "未独立复测，未披露完整推理架构与统一成本。",
+        "应用加载与渲染仍构成延迟下限；实时安全机制不等于绝对无误。",
+        "官方日期已核实，具体小时未确认。"
+      ],
+      "recommendation": "复现截图轮询与连续视频两种感知管线，分别测量感知到动作延迟、整任务成功率、带宽、人工接管及权限检查效果。",
+      "sources": [
+        {
+          "title": "OpenAI官方技术公告",
+          "url": "https://openai.com/index/meet-skydive/"
+        },
+        {
+          "title": "官方开发者社区公告",
+          "url": "https://community.openai.com/t/meet-skydive-use-your-computer-at-the-speed-of-thought/1431315"
+        }
+      ]
+    },
+    {
+      "id": "ibm-proginf-demo-2026-12-14",
+      "date": "2026-12-15",
+      "published": "2026-12-14（官方技术文章日期；第三方索引为北京时间12月15日05:49）",
+      "organization": "IBM Research",
+      "priority": "A",
+      "topics": [
+        "推理与验证",
+        "Agent",
+        "前沿论文",
+        "AI 工程基础设施"
+      ],
+      "title": "ProgInf：将请求编译成可自检与局部修复的程序",
+      "summary": "本期收录技术演示与实验披露，不将较早预印本视为新论文。",
+      "problem": "模型可能正确回答主体内容却违反可检查的格式、数量或顺序约束。",
+      "technical": "LoRA训练的生成器将请求转换为Mellea Python程序，冻结的Granite基座负责模型调用；程序使用确定性校验或模型判断，在固定预算内重试失败步骤。生成器先SFT再GRPO。",
+      "innovations": [
+        "按请求生成校验与修复逻辑，而非固定全局重试。",
+        "区分确定性计算和模型判断。"
+      ],
+      "comparison": "与直接单次生成相比，增加程序生成和校验开销，换取约束满足率；应与等预算多次采样比较。",
+      "evidence": [
+        {
+          "type": "作者评测",
+          "text": "七项指令遵循平均分：3B从37.4至42.1，8B从41.0至46.3。十项任务3B ProgInf为47.2，直接8B为48.4。"
+        }
+      ],
+      "limitations": [
+        "部分表格任务模型裁判分数下降；尚未独立复现。",
+        "适配器及工具包尚计划发布，不能视为已开放。",
+        "技术文章日期已确认，具体小时依赖第三方索引。"
+      ],
+      "recommendation": "对比直接生成、全局重试、局部修复与等token预算采样；记录错误校验器通过率、成本与执行隔离。",
+      "sources": [
+        {
+          "title": "IBM技术文章",
+          "url": "https://huggingface.co/blog/ibm-research/programmatic-inference"
+        },
+        {
+          "title": "预印本",
+          "url": "https://arxiv.org/abs/2612.08326"
+        },
+        {
+          "title": "Mellea",
+          "url": "https://github.com/generative-computing/mellea"
         }
       ]
     }
