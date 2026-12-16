@@ -26,10 +26,9 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 </main>
 <footer><div class="wrap">AI TECH RADAR · 重要性等级为编辑判断，并非模型能力排名。官方宣称与第三方复测分开标注。<br>本 HTML 采用单文件嵌入 JSON 的格式，后续可按稳定 ID 合并增量内容。由 GitHub 保存版本历史，通过 GitHub Pages 提供固定访问地址。</div></footer>
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
-<script id="radar-data" type="application/json">
-{
+<script id="radar-data" type="application/json">{
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T18:03:28+08:00",
+  "updatedAt": "2026-12-16T18:01:39+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -667,6 +666,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：Agent效率从token吞吐扩展至工具等待、连续感知与局部验证。Qwen、Anthropic、Google、Meta、JEPA及其他论文与训练基础设施方向检索有限，未充分核实其他窗口内进展。",
       "study": "固定任务和预算，分别对比并行工具调用、连续视觉反馈、程序化校验与局部修复；记录成功率、墙钟时间、费用和授权遵守。"
+    },
+    {
+      "id": "2026-12-16",
+      "date": "2026-12-16",
+      "window": "北京时间2026-12-15 18:00至2026-12-16 18:00；官方日期已核实，具体小时未核实，按日期级证据收录",
+      "summary": "新增3条：Agent团队扩展规律、浏览器扩散推理、端侧语音合成。",
+      "highlights": [
+        "Agent 团队规模规律：并行科研的时间收益与协调成本：八个月内部观察与受控实验揭示团队规模主要改善达到目标质量的时间。 https://www.anthropic.com/institute/scaling-agents",
+        "Diffusers.js：浏览器原生扩散模型推理：预览版通过WebGPU在浏览器本地执行图像、视频和音乐生成。 https://huggingface.co/blog/diffusersjs",
+        "Phonon 小型端侧语音合成模型：发布4.5M、6.8M、13M三个英语开放权重模型。 https://huggingface.co/blog/phonon-small"
+      ],
+      "trend": "编辑分析：并行Agent优化墙钟时间，端侧生成优化部署成本，两者均需在固定质量下衡量总资源。DeepSeek、Qwen、OpenAI、Google、Meta、JEPA、训练优化及其他论文方向检索有限，未充分核实更多新增。",
+      "study": "固定任务质量，分别测试Agent团队规模、WebGPU生成管线及小型TTS的时间、资源、质量和可靠性。"
     }
   ],
   "entries": [
@@ -5580,10 +5592,124 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
           "url": "https://github.com/generative-computing/mellea"
         }
       ]
+    },
+    {
+      "id": "anthropic-agent-team-scaling-2026-12-15",
+      "organization": "Anthropic",
+      "priority": "S",
+      "topics": [
+        "Agent",
+        "前沿论文",
+        "AI 工程基础设施"
+      ],
+      "title": "Agent 团队规模规律：并行科研的时间收益与协调成本",
+      "summary": "八个月内部观察与受控实验揭示团队规模主要改善达到目标质量的时间。",
+      "problem": "增加Agent数量是否能以可接受的计算成本缩短复杂科研任务，而不是仅增加通信与重复工作？",
+      "technical": "报告比较不同团队规模达到同一质量阈值的时间，以团队扩展因子描述速度随规模的变化；结合内部平台日志与科研任务受控实验。团队通过共享任务和消息协调，具体内部实现未完全公开。",
+      "innovations": [
+        "将团队规模与达到固定质量的时间联系起来，而非只看最终分数。",
+        "将真实组织运行数据与受控科研实验结合，揭示协调失效。"
+      ],
+      "comparison": "与单Agent持续推理、独立采样相比，团队并行可能缩短墙钟时间，但不保证更高最终质量或更低总成本；小团队有足够时间也可能追平。",
+      "evidence": [
+        {
+          "type": "厂商内部研究",
+          "text": "10月主要内部平台同时运行约4.3万个Agent；10人以上团队中的Agent占比由3月1%升至10月72%。抗体设计模拟实验中100个Agent达到10个Agent的预测质量约需一半时间。"
+        }
+      ],
+      "limitations": [
+        "内部样本不代表外部组织；抗体质量是预测指标而非湿实验验证。",
+        "任务人类耗时由模型估计；消息和代码量不能直接代表生产率。",
+        "尚无独立复现，具体发布日期小时未确认。"
+      ],
+      "recommendation": "固定模型和任务集，比较1/10/100个Agent，分别控制总Token预算与墙钟时间；记录质量、重复工作、通信开销和人工介入。",
+      "sources": [
+        {
+          "title": "Anthropic原始研究",
+          "url": "https://www.anthropic.com/institute/scaling-agents"
+        }
+      ],
+      "date": "2026-12-16",
+      "published": "2026-12-15（官方日期，精确小时未核实）"
+    },
+    {
+      "id": "hf-diffusers-js-preview-2026-12-15",
+      "organization": "Hugging Face",
+      "priority": "A",
+      "topics": [
+        "AI 工程基础设施",
+        "推理优化",
+        "开源模型"
+      ],
+      "title": "Diffusers.js：浏览器原生扩散模型推理",
+      "summary": "预览版通过WebGPU在浏览器本地执行图像、视频和音乐生成。",
+      "problem": "浏览器生成模型部署通常需要格式转换及服务端GPU。",
+      "technical": "JavaScript实现模型管线，使用优化WebGPU内核，直接读取Hub原始权重格式，提供调度器、LoRA及CPU offload。",
+      "innovations": [
+        "无需专门转换模型权重；支持多种原始格式。"
+      ],
+      "comparison": "相对服务端推理减少网络依赖，但受本地显存、浏览器及下载体积约束。",
+      "evidence": [
+        {
+          "type": "官方发布",
+          "text": "支持8个模型家族，依托257个WebGPU内核；npm预览版与开源仓库已公布。"
+        }
+      ],
+      "limitations": [
+        "预览API可能变化，首次下载通常数GB；部分高速内核依赖实验性浏览器功能。未独立实测。"
+      ],
+      "recommendation": "固定模型、种子与步数，对比浏览器和PyTorch的耗时、峰值内存及输出一致性。",
+      "sources": [
+        {
+          "title": "官方技术文章",
+          "url": "https://huggingface.co/blog/diffusersjs"
+        },
+        {
+          "title": "源码",
+          "url": "https://github.com/huggingface/diffusers.js"
+        }
+      ],
+      "date": "2026-12-16",
+      "published": "2026-12-15（官方日期，精确小时未核实）"
+    },
+    {
+      "id": "gradium-phonon-small-2026-12-15",
+      "organization": "Gradium",
+      "priority": "A",
+      "topics": [
+        "新模型",
+        "开源模型",
+        "推理优化"
+      ],
+      "title": "Phonon 小型端侧语音合成模型",
+      "summary": "发布4.5M、6.8M、13M三个英语开放权重模型。",
+      "problem": "微控制器及低资源终端难以承担较大的语音合成模型。",
+      "technical": "缩小主网络并将音频codec解码器从10.3M压缩到2.7M参数；最小模型含codec共7.2M参数。",
+      "innovations": [
+        "主网络与音频解码器联合缩小，降低完整部署体积。"
+      ],
+      "comparison": "相比此前31M主网络版本，13M版本在作者困难句测试中错误率更低。",
+      "evidence": [
+        {
+          "type": "作者评测",
+          "text": "q8完整下载分别11.5、14.6、22.1MB；13M困难句WER为1.83%，旧31M为2.08%；盲听对比152次中89次偏好13M。"
+        }
+      ],
+      "limitations": [
+        "新小模型仅英语；WER由模型判断，盲听样本有限，未独立复现。"
+      ],
+      "recommendation": "比较完整模型体积、实时率、首音延迟、能耗及数字和专名读音准确性。",
+      "sources": [
+        {
+          "title": "官方技术文章",
+          "url": "https://huggingface.co/blog/phonon-small"
+        }
+      ],
+      "date": "2026-12-16",
+      "published": "2026-12-15（官方日期，精确小时未核实）"
     }
   ]
-}
-</script>
+}</script>
 <!-- RADAR_DATA_END -->
 <script>
 (function(){
