@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T10:03:41Z",
+  "updatedAt": "2026-12-19T18:00:39+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -706,6 +706,21 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：稀疏计算、动作数据覆盖、执行框架是三个不同的效率与泛化杠杆。其他主要厂商、计算机操作及训练基础设施检索覆盖有限。",
       "study": "优先复现 A²-JEPA 动作扰动消融；对 Mistral 测试固定质量下成本；对 Agent 框架逐项消融。"
+    },
+    {
+      "id": "2026-12-19",
+      "date": "2026-12-19",
+      "window": "北京时间2026-12-18 18:00至2026-12-19 18:00；部分来源仅日期级证据",
+      "summary": "新增5条：本地Agent、推理效率、科研监督、全双工视频及科研安全。",
+      "highlights": [
+        "Muse Glimmer 1.5：本地多模态 Agent 与百万上下文：约30B稠密模型，Apache 2.0 权重，联合量化和推测解码降低本地部署门槛。 https://research.meta.ai/blog/muse-glimmer-1-5",
+        "Gemini Helium：高吞吐子Agent与推理效率：以较少输出Token达到前代高档推理水平，面向高频工具任务。 https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "AI科研Agent的人类监督：决策可见性与理解度：研究发现Agent承担更多实验设计决策，而人类对关键决策的理解存在缺口。 https://openai.com/index/human-oversight-of-ai-research/",
+        "GPT-Live-1.2：原生全双工视频：将此前全双工音频扩展到实时视频，API支持视听Agent。 https://openai.com/zh-Hans-CN/index/introducing-gpt-live-1-2/",
+        "Claude AI科研能力的定向限制：宣布下一代Opus限制LLM预训练研究，并调整公开模型训练以控制该领域能力增长。 https://www.anthropic.com/news/expanding-safeguards-ai-research"
+      ],
+      "trend": "编辑分析：本地部署、云端子Agent效率与人类监督是互补方向。INTELLECT-4模型卡存在但首次发布日期未核实，暂不收录；JEPA、DeepSeek/Qwen独立更新、论文及基础设施覆盖有限。",
+      "study": "优先复现本地量化与KV缓存成本，比较固定质量下推理预算，并建立科研Agent决策日志与理解度评测。"
     }
   ],
   "entries": [
@@ -5931,6 +5946,203 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "作者技术文章",
           "url": "https://huggingface.co/blog/adaptionlabs/a-better-harness-can-unlock-smaller-models"
+        }
+      ]
+    },
+    {
+      "id": "meta-muse-glimmer-15-2026-12-18",
+      "date": "2026-12-18",
+      "published": "2026-12-18",
+      "organization": "Meta",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "Agent",
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "Muse Glimmer 1.5：本地多模态 Agent 与百万上下文",
+      "summary": "约30B稠密模型，Apache 2.0 权重，联合量化和推测解码降低本地部署门槛。",
+      "problem": "长程本地 Agent 受权重、KV缓存与解码延迟限制。",
+      "technical": "52层稠密Transformer，局部/全局注意力交替，GQA 32/2；量化感知蒸馏、INT4/NVFP4、4位KV缓存与DFlash-2推测解码。",
+      "innovations": [
+        "保持前代架构而改善工具调用效率",
+        "发布本地推理引擎。"
+      ],
+      "comparison": "与稀疏MoE不同，全部稠密层参与计算，但总权重较小；百万上下文仍需额外运行缓冲。",
+      "evidence": [
+        {
+          "type": "官方自述",
+          "text": "官方估算权重加百万KV缓存约22.1/21.8 GiB，另需2.5–3.5 GiB缓冲；16项基准平均量化退化2.0%/1.3%。"
+        }
+      ],
+      "limitations": [
+        "24 GiB GPU并非无条件支持百万上下文；上游运行时原生支持仍在推进。",
+        "官方发布日期为12月18日，精确小时未独立核实；性能未独立复现。"
+      ],
+      "recommendation": "在相同硬件和任务下对比BF16、INT4、NVFP4及推测解码开关，记录峰值内存、首字延迟、任务成功率。",
+      "sources": [
+        {
+          "title": "Meta技术发布",
+          "url": "https://research.meta.ai/blog/muse-glimmer-1-5"
+        },
+        {
+          "title": "模型卡",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+        }
+      ]
+    },
+    {
+      "id": "google-gemini-helium-2026-12-18",
+      "date": "2026-12-18",
+      "published": "2026-12-18",
+      "organization": "Google",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "推理优化",
+        "Coding Agent"
+      ],
+      "title": "Gemini Helium：高吞吐子Agent与推理效率",
+      "summary": "以较少输出Token达到前代高档推理水平，面向高频工具任务。",
+      "problem": "多Agent系统中重复推理和工具调用推高成本。",
+      "technical": "提供多档推理预算、并行工具调用和结构化输出；内部网络与训练细节未公开。",
+      "innovations": [
+        "按任务难度分配推理预算",
+        "强调局部代码修改和子Agent效率"
+      ],
+      "comparison": "官方称默认档达到Hydrogen最高智能分数，输出Token减少逾40%；价格为每百万输入1.5美元、输出7.5美元。",
+      "evidence": [
+        {
+          "type": "官方自述",
+          "text": "内部编码测试中档成本估计降低20–30%；官方转述AA v5.1最高档55对50，未直接复核榜单。"
+        }
+      ],
+      "limitations": [
+        "内部测试不能代表所有任务；闭源，不能确认收益来自何种训练机制。",
+        "官方发布日期为12月18日，精确小时未独立核实；性能未独立复现。"
+      ],
+      "recommendation": "固定任务和质量门槛，对比推理档位、总Token、工具调用、重试和端到端成本。",
+      "sources": [
+        {
+          "title": "Google技术发布",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+        },
+        {
+          "title": "同期报道汇总",
+          "url": "https://luongnv.com/news/reports/2026-12-19-morning.html"
+        }
+      ]
+    },
+    {
+      "id": "openai-human-oversight-ai-research-2026-12-18",
+      "date": "2026-12-18",
+      "published": "2026-12-18",
+      "organization": "OpenAI",
+      "priority": "S",
+      "topics": [
+        "Agent",
+        "AI 工程基础设施",
+        "前沿论文"
+      ],
+      "title": "AI科研Agent的人类监督：决策可见性与理解度",
+      "summary": "研究发现Agent承担更多实验设计决策，而人类对关键决策的理解存在缺口。",
+      "problem": "自动科研的执行效率不等于研究者仍能理解和控制实验。",
+      "technical": "统计Codex研究设计决策，并对研究者进行近期会话决策的多选测验，测量监督理解。",
+      "innovations": [
+        "把实验设计决策作为监督对象",
+        "将理解度与使用流量分开衡量"
+      ],
+      "comparison": "与单纯任务成功率不同，评价人类是否知道Agent实际采取了何种研究决策。",
+      "evidence": [
+        {
+          "type": "官方自述",
+          "text": "排除批量工作流后，4月至11月设计决策增16倍、流量增8倍；研究者认为最重要的决策答对51%，随机基线33%。"
+        }
+      ],
+      "limitations": [
+        "内部观察与事后测验，不代表全部科研组织，也不证明因果关系。",
+        "官方发布日期为12月18日，精确小时未独立核实；性能未独立复现。"
+      ],
+      "recommendation": "为Agent实验设计增加结构化决策日志、假设与证据记录及人工审批；测试研究者理解度。",
+      "sources": [
+        {
+          "title": "OpenAI研究",
+          "url": "https://openai.com/index/human-oversight-of-ai-research/"
+        }
+      ]
+    },
+    {
+      "id": "openai-gpt-live-12-2026-12-18",
+      "date": "2026-12-18",
+      "published": "2026-12-18",
+      "organization": "OpenAI",
+      "priority": "A",
+      "topics": [
+        "模型与架构",
+        "多模态",
+        "Agent"
+      ],
+      "title": "GPT-Live-1.2：原生全双工视频",
+      "summary": "将此前全双工音频扩展到实时视频，API支持视听Agent。",
+      "problem": "模型输出期间需要持续理解视觉变化。",
+      "technical": "连续处理语音与视频帧，并决定何时响应或委托复杂推理。",
+      "innovations": [
+        "音频与视觉连续输入并与语音输出重叠"
+      ],
+      "comparison": "与近期Gemini Live Duplex同属连续交互路线，未进行同条件比较。",
+      "evidence": [
+        {
+          "type": "官方自述",
+          "text": "官方12月18日发布，API支持全双工视频。"
+        }
+      ],
+      "limitations": [
+        "未公开完整训练机制，未独立测量延迟。",
+        "官方发布日期为12月18日，精确小时未独立核实；性能未独立复现。"
+      ],
+      "recommendation": "测试动态视觉变化、误打断率和响应延迟。",
+      "sources": [
+        {
+          "title": "OpenAI发布",
+          "url": "https://openai.com/zh-Hans-CN/index/introducing-gpt-live-1-2/"
+        }
+      ]
+    },
+    {
+      "id": "anthropic-ai-research-safeguards-2026-12-18",
+      "date": "2026-12-18",
+      "published": "2026-12-18",
+      "organization": "Anthropic",
+      "priority": "B",
+      "topics": [
+        "训练优化",
+        "Agent",
+        "AI 安全"
+      ],
+      "title": "Claude AI科研能力的定向限制",
+      "summary": "宣布下一代Opus限制LLM预训练研究，并调整公开模型训练以控制该领域能力增长。",
+      "problem": "AI辅助研发能力增长带来监督与控制挑战。",
+      "technical": "通过定向训练调整及使用限制控制特定研究能力。",
+      "innovations": [
+        "区分LLM预训练研究与其他机器学习任务"
+      ],
+      "comparison": "与OpenAI监督度量研究互补，属于不同治理手段。",
+      "evidence": [
+        {
+          "type": "官方自述",
+          "text": "官方公告称目标是限制相对Opus 5.5的相关能力增长。"
+        }
+      ],
+      "limitations": [
+        "下一代限制尚未实际验证，可能误拦截正常研究。",
+        "官方发布日期为12月18日，精确小时未独立核实；性能未独立复现。"
+      ],
+      "recommendation": "跟踪误拦截率、研究能力评测和政策边界。",
+      "sources": [
+        {
+          "title": "Anthropic公告",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
         }
       ]
     }
