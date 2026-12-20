@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T18:00:39+08:00",
+  "updatedAt": "2026-12-20T18:00:00+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -721,6 +721,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：本地部署、云端子Agent效率与人类监督是互补方向。INTELLECT-4模型卡存在但首次发布日期未核实，暂不收录；JEPA、DeepSeek/Qwen独立更新、论文及基础设施覆盖有限。",
       "study": "优先复现本地量化与KV缓存成本，比较固定质量下推理预算，并建立科研Agent决策日志与理解度评测。"
+    },
+    {
+      "id": "2026-12-20",
+      "date": "2026-12-20",
+      "window": "北京时间 2026-12-19 18:00 至 2026-12-20 18:00",
+      "summary": "新增 A 级 2 条、B 级 1 条，均为推理基础设施社区报告或提案；无充分证据支持新增 S 级。",
+      "highlights": [
+        "Qwen4 混合架构动态推测解码：状态块回收瓶颈：动态降低草稿长度并不自动释放 Mamba/GDN 状态块，可能导致并发下降。 https://github.com/vllm-project/vllm/issues/75935",
+        "Muse Glimmer 1.5：DFlash-2 与滑窗 KV 回收的兼容性风险：社区报告在特定 vLLM 开发版本中启用 DFlash-2 后百万上下文容量明显下降。 https://github.com/vllm-project/vllm/issues/75894",
+        "外部弹性 KV 内存后端接口 RFC：建议在逻辑块提交前预留物理页，并提供失败回滚与安全释放通知。 https://github.com/vllm-project/vllm/issues/75953"
+      ],
+      "trend": "编辑分析：推测解码与缓存生命周期必须协同优化。新模型、JEPA、训练、Agent、论文等方向检索覆盖有限；未确认窗口内更多符合标准的事件。昨日 Anthropic 与 Meta 发布的后续报道不重复收录。",
+      "study": "优先复现 Qwen4 状态块回收与 Muse 滑窗缓存占用；对外部 KV 后端研究失败回滚与异步释放。"
     }
   ],
   "entries": [
@@ -6143,6 +6156,118 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "Anthropic公告",
           "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-75935",
+      "date": "2026-12-20",
+      "published": "2026-12-20 13:41:24 北京时间",
+      "organization": "vLLM 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施",
+        "模型与架构"
+      ],
+      "title": "Qwen4 混合架构动态推测解码：状态块回收瓶颈",
+      "summary": "动态降低草稿长度并不自动释放 Mamba/GDN 状态块，可能导致并发下降。",
+      "problem": "调度器降低草稿长度后，状态缓存仍按最大草稿长度预留。",
+      "technical": "报告提出按目标草稿长度动态分配，并在验证完成后延迟一步回收尾部状态块，清理旧块表索引。",
+      "innovations": [
+        "联合调节草稿长度与状态内存预算",
+        "验证完成后安全回收"
+      ],
+      "comparison": "相较只调整草稿长度，原型同时调整状态块生命周期。",
+      "evidence": [
+        {
+          "type": "社区报告，非独立复现",
+          "text": "A100 40GB、Qwen4-35B-A3B 量化模型、B=32：动态基线 982.89 tok/s，原型 1606.64 tok/s；p95 TTFT 2681.4 ms 降至 274.1 ms。静态 k=1 为 1613.12 tok/s。"
+        }
+      ],
+      "limitations": [
+        "开放 issue，原型未合并；单硬件与特定配置，不代表通用加速。"
+      ],
+      "recommendation": "比较静态与动态草稿长度，记录状态块占用、排队、TTFT 和吞吐。",
+      "sources": [
+        {
+          "title": "vLLM issue #75935",
+          "url": "https://github.com/vllm-project/vllm/issues/75935"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-75894",
+      "date": "2026-12-20",
+      "published": "2026-12-20 06:13:53 北京时间",
+      "organization": "vLLM 社区 / Meta 模型生态",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施",
+        "模型与架构"
+      ],
+      "title": "Muse Glimmer 1.5：DFlash-2 与滑窗 KV 回收的兼容性风险",
+      "summary": "社区报告在特定 vLLM 开发版本中启用 DFlash-2 后百万上下文容量明显下降。",
+      "problem": "草稿模型读取目标模型上下文可能阻碍滑窗缓存回收。",
+      "technical": "报告推测 DFlash 上下文 KV 投影使滑窗组长期保留缓存；根因尚待维护者确认。",
+      "innovations": [
+        "以单开关对照测试定位缓存容量变化"
+      ],
+      "comparison": "关闭草稿模型时滑窗缓存按窗口回收；开启后报告观察到更高的每 Token 内存。",
+      "evidence": [
+        {
+          "type": "社区实测报告",
+          "text": "RTX PRO 6000 Blackwell、NVFP4、约百万上下文：启动日志估计最大并发从 14.21 降至 1.94；不同池容量下约 2.05。该数字是容量估算而非实际并发吞吐。"
+        }
+      ],
+      "limitations": [
+        "未合并的模型支持分支；单用户报告，不能推广到官方本地引擎。"
+      ],
+      "recommendation": "固定模型和缓存精度，对比启用与禁用草稿模型的长上下文显存曲线。",
+      "sources": [
+        {
+          "title": "vLLM issue #75894",
+          "url": "https://github.com/vllm-project/vllm/issues/75894"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-75953",
+      "date": "2026-12-20",
+      "published": "2026-12-20 17:15:40 北京时间",
+      "organization": "vLLM / KVCached 社区",
+      "priority": "B",
+      "topics": [
+        "AI 工程基础设施",
+        "推理优化"
+      ],
+      "title": "外部弹性 KV 内存后端接口 RFC",
+      "summary": "建议在逻辑块提交前预留物理页，并提供失败回滚与安全释放通知。",
+      "problem": "逻辑块可用不代表外部物理页可用。",
+      "technical": "提出可选分配器、reserve/commit/abort 生命周期与最后读者完成后的释放通知。",
+      "innovations": [
+        "将物理页预留前移到逻辑提交之前"
+      ],
+      "comparison": "现有分配后回调难以无副作用拒绝请求。",
+      "evidence": [
+        {
+          "type": "提案作者原型",
+          "text": "第二页故障注入后回滚第一页并重试成功；单 GPU 全注意力组输出与原生一致，传输完成为模拟。"
+        }
+      ],
+      "limitations": [
+        "RFC 未获接受，尚无真实分布式验证。"
+      ],
+      "recommendation": "关注失败原子性、异步读者生命周期与块复用。",
+      "sources": [
+        {
+          "title": "vLLM RFC #75953",
+          "url": "https://github.com/vllm-project/vllm/issues/75953"
+        },
+        {
+          "title": "KVCached 原型",
+          "url": "https://github.com/ovg-project/kvcached/pull/750"
         }
       ]
     }
