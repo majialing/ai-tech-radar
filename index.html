@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T18:00:00+08:00",
+  "updatedAt": "2026-12-21T09:55:50Z",
   "issues": [
     {
       "id": "2026-10-25",
@@ -734,6 +734,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：推测解码与缓存生命周期必须协同优化。新模型、JEPA、训练、Agent、论文等方向检索覆盖有限；未确认窗口内更多符合标准的事件。昨日 Anthropic 与 Meta 发布的后续报道不重复收录。",
       "study": "优先复现 Qwen4 状态块回收与 Muse 滑窗缓存占用；对外部 KV 后端研究失败回滚与异步释放。"
+    },
+    {
+      "id": "2026-12-21",
+      "date": "2026-12-21",
+      "window": "北京时间 2026-12-20 18:00 至 2026-12-21 17:55（实际检索截止）",
+      "summary": "新增 3 条工程观察，未确认 S 级新增。",
+      "highlights": [
+        "DeepSeek-V4.1-Flash：推测解码 logprobs 路径隐式同步：Ascend 上布尔掩码标量赋值可能阻塞主机，破坏异步调度。 https://github.com/vllm-project/vllm/issues/76228",
+        "KV Offload：面向多轮 Agent 的缓存准入策略：选择性写入 CPU 缓存可能比仅优化淘汰策略更有效。 https://github.com/vllm-project/vllm/issues/76227",
+        "流式 API 响应序列化的 CPU 开销：建议对内部生成的响应模型跳过不必要的额外字段检查。 https://github.com/vllm-project/vllm/issues/76179"
+      ],
+      "trend": "编辑分析：推理服务优化需要同时关注主机设备同步、缓存准入和 API CPU 热路径。Dynamo 1.8.0 官方发布为12月17日，Rattle 初始提交为12月17日，均不作为本期新发布。新模型、JEPA、训练、论文等方向检索覆盖有限。",
+      "study": "优先验证 Ascend 隐式同步与多轮缓存准入，再评估流式响应 CPU 开销。"
     }
   ],
   "entries": [
@@ -6268,6 +6281,112 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "KVCached 原型",
           "url": "https://github.com/ovg-project/kvcached/pull/750"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-76228",
+      "date": "2026-12-21",
+      "published": "2026-12-21 17:26:58 北京时间",
+      "organization": "vLLM / Ascend 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "DeepSeek-V4.1-Flash：推测解码 logprobs 路径隐式同步",
+      "summary": "Ascend 上布尔掩码标量赋值可能阻塞主机，破坏异步调度。",
+      "problem": "开启 DSpark 与 top_logprobs 后，主机等待设备队列，无法重叠下一步调度。",
+      "technical": "报告定位 RejectionSampler 的布尔索引赋值；不同 torch_npu 实现可能触发动态形状处理或设备标量读取。建议改用 masked_fill。",
+      "innovations": [
+        "通过 Event.query 与排队 GEMM 对照隔离同步行为"
+      ],
+      "comparison": "H20 上 Python 标量赋值未出现同样同步，但设备标量仍可能触发同步。",
+      "evidence": [
+        {
+          "type": "社区报告",
+          "text": "TP8+EP、单并发、4096 输出、5 草稿 token：无 logprobs 114.04s，开启后 172.47s（+51.2%）。910B2C/950PR 最小复现原赋值 20/20 同步，masked_fill 0/20。"
+        }
+      ],
+      "limitations": [
+        "开放 Issue，未独立复现；未报告修复后端到端完整对照。"
+      ],
+      "recommendation": "对 NPU 服务进行 logprobs × DSpark × async scheduling 消融，检查同步事件与输出一致性。",
+      "sources": [
+        {
+          "title": "vLLM Issue #76228",
+          "url": "https://github.com/vllm-project/vllm/issues/76228"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-76227",
+      "date": "2026-12-21",
+      "published": "2026-12-21 17:23:37 北京时间",
+      "organization": "vLLM 社区",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "Agent",
+        "AI 工程基础设施"
+      ],
+      "title": "KV Offload：面向多轮 Agent 的缓存准入策略",
+      "summary": "选择性写入 CPU 缓存可能比仅优化淘汰策略更有效。",
+      "problem": "无复用价值的请求占据 CPU 缓存并消耗传输资源。",
+      "technical": "提议统一缓存准入组件，结合请求上下文与计算、交接、抢占等触发原因决定是否写入。",
+      "innovations": [
+        "区分写入时机与准入决策；允许按请求选择抢占时才写入"
+      ],
+      "comparison": "相对全部写入，按未来复用标签选择写入可减少无效缓存；标签是理想先验而非线上预测器。",
+      "evidence": [
+        {
+          "type": "提案作者实验",
+          "text": "H200、1.7B 模型、CPU 缓存为 GPU 的4倍，240秒轨迹：toolagent 命中率46.5%→50.9%，写入5.23M→1.96M token；conversation 命中率11%→18%，写入5.42M→2.29M。"
+        }
+      ],
+      "limitations": [
+        "每配置仅一次；使用 oracle 标签；未证明 TTFT 收益，RFC 未合并。"
+      ],
+      "recommendation": "用真实会话轨迹测试准入预测、写入带宽、命中率及抢占恢复。",
+      "sources": [
+        {
+          "title": "vLLM Issue #76227",
+          "url": "https://github.com/vllm-project/vllm/issues/76227"
+        }
+      ]
+    },
+    {
+      "id": "vllm-issue-76179",
+      "date": "2026-12-21",
+      "published": "2026-12-21 15:52:28 北京时间",
+      "organization": "vLLM 社区",
+      "priority": "B",
+      "topics": [
+        "推理优化",
+        "AI 工程基础设施"
+      ],
+      "title": "流式 API 响应序列化的 CPU 开销",
+      "summary": "建议对内部生成的响应模型跳过不必要的额外字段检查。",
+      "problem": "每个流式 chunk 构造时重复执行 Python 字段检查。",
+      "technical": "提议将请求与响应的 Pydantic 基类分离，保留请求校验。",
+      "innovations": [
+        "缩短高频响应构造路径"
+      ],
+      "comparison": "仅优化 CPU 响应路径，不是 GPU kernel 加速。",
+      "evidence": [
+        {
+          "type": "社区微基准",
+          "text": "10000 次 chunk 构造与序列化，0.135s→0.074s，约1.82倍。"
+        }
+      ],
+      "limitations": [
+        "未验证真实服务吞吐和兼容性；尚未合并。"
+      ],
+      "recommendation": "用高并发 SSE 流量测量 CPU、端到端吞吐与协议兼容性。",
+      "sources": [
+        {
+          "title": "vLLM Issue #76179",
+          "url": "https://github.com/vllm-project/vllm/issues/76179"
         }
       ]
     }
