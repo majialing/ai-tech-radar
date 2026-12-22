@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T09:55:50Z",
+  "updatedAt": "2026-12-22T18:01:17+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -747,6 +747,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：推理服务优化需要同时关注主机设备同步、缓存准入和 API CPU 热路径。Dynamo 1.8.0 官方发布为12月17日，Rattle 初始提交为12月17日，均不作为本期新发布。新模型、JEPA、训练、论文等方向检索覆盖有限。",
       "study": "优先验证 Ascend 隐式同步与多轮缓存准入，再评估流式响应 CPU 开销。"
+    },
+    {
+      "id": "2026-12-22",
+      "date": "2026-12-22",
+      "window": "北京时间2026-12-21 18:00至2026-12-22 18:00；部分来源仅核实日期",
+      "summary": "新增2条：S级1条，A级1条。",
+      "highlights": [
+        "GPT-Ada / Voyager：面向复杂工程的多 Agent 执行：面向选定合作伙伴开放工程模型，覆盖芯片、算子及大型软件开发。 https://openai.com/index/voyager/",
+        "Claude Opus 5.6 与 Sonnet 5.6 发布：同价升级，重点改善编码、视觉和知识工作。 https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+      ],
+      "trend": "编辑分析：复杂工程 Agent 正向可验证的长程执行演进。其他方向检索覆盖有限；SGLang 1.0.1 未从官方发布页确认，暂不收录。",
+      "study": "优先研究 Agent 优化推理系统时的测试门禁与端到端成本；固定任务对比新旧模型。"
     }
   ],
   "entries": [
@@ -6387,6 +6399,90 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "vLLM Issue #76179",
           "url": "https://github.com/vllm-project/vllm/issues/76179"
+        }
+      ]
+    },
+    {
+      "id": "openai-voyager-gpt-ada-2026-12-21",
+      "date": "2026-12-22",
+      "published": "2026-12-21（官方日期；社区公告15:39，时区未核实）",
+      "organization": "OpenAI",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "Agent",
+        "Coding Agent",
+        "推理优化"
+      ],
+      "title": "GPT-Ada / Voyager：面向复杂工程的多 Agent 执行",
+      "summary": "面向选定合作伙伴开放工程模型，覆盖芯片、算子及大型软件开发。",
+      "problem": "复杂工程任务需要跨长时间协调设计、执行、测试与验证，单次代码生成不足以完成闭环。",
+      "technical": "官方展示以目标和约束驱动多个 Agent 并行开发，并通过模拟器、EDA 和测试套件验证结果；模型内部架构未公开。",
+      "innovations": [
+        "将工程验证工具纳入长程执行",
+        "多 Agent 并行开发与持续集成"
+      ],
+      "comparison": "相较单 Agent 短程编码，更强调任务级验证和资源调度；不能将收益单独归因于模型架构。",
+      "evidence": [
+        {
+          "type": "厂商内部评测",
+          "text": "RISC-V 设计通过组平均估算吞吐为参考核心5倍，GPT-6.3 Astra为2.1倍；属于模拟估算而非流片实测。"
+        }
+      ],
+      "limitations": [
+        "仅限合作伙伴；无开放权重",
+        "不同推理预算与资源投入影响公平比较",
+        "未独立复现"
+      ],
+      "recommendation": "研究 Agent 驱动算子优化时的正确性门禁、端到端吞吐、显存与总成本联合评价。",
+      "sources": [
+        {
+          "title": "OpenAI Voyager",
+          "url": "https://openai.com/index/voyager/"
+        },
+        {
+          "title": "OpenAI 社区公告",
+          "url": "https://community.openai.com/t/introducing-openai-voyager-and-gpt-ada/1444596"
+        }
+      ]
+    },
+    {
+      "id": "anthropic-claude-opus-sonnet-56-2026-12-21",
+      "date": "2026-12-22",
+      "published": "2026-12-21（官方日期，精确小时未核实）",
+      "organization": "Anthropic",
+      "priority": "A",
+      "topics": [
+        "模型与架构",
+        "Coding Agent",
+        "计算机操作"
+      ],
+      "title": "Claude Opus 5.6 与 Sonnet 5.6 发布",
+      "summary": "同价升级，重点改善编码、视觉和知识工作。",
+      "problem": "复杂工程与高频任务需要兼顾质量和成本。",
+      "technical": "官方报告 Opus 在空间理解和复杂视觉任务上改善，Sonnet 面向规模化日常任务；训练配方未公开。",
+      "innovations": [
+        "视觉与工程任务能力改善"
+      ],
+      "comparison": "相对5.5维持每 Token 定价；任务成本仍取决于输出长度和重试。",
+      "evidence": [
+        {
+          "type": "官方发布",
+          "text": "两款模型维持前代价格，Sonnet 支持1M上下文。"
+        }
+      ],
+      "limitations": [
+        "未独立复测；高风险领域存在限制；精确发布小时未核实"
+      ],
+      "recommendation": "固定任务集对比5.5和5.6的成功率、总Token与延迟。",
+      "sources": [
+        {
+          "title": "Anthropic 官方发布",
+          "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+        },
+        {
+          "title": "Sonnet 模型页",
+          "url": "https://www.anthropic.com/claude/sonnet"
         }
       ]
     }
