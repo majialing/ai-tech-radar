@@ -26,10 +26,9 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 </main>
 <footer><div class="wrap">AI TECH RADAR · 重要性等级为编辑判断，并非模型能力排名。官方宣称与第三方复测分开标注。<br>本 HTML 采用单文件嵌入 JSON 的格式，后续可按稳定 ID 合并增量内容。由 GitHub 保存版本历史，通过 GitHub Pages 提供固定访问地址。</div></footer>
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
-<script id="radar-data" type="application/json">
-{
+<script id="radar-data" type="application/json">{
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T18:01:17+08:00",
+  "updatedAt": "2026-12-23T17:55:58+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -759,6 +758,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：复杂工程 Agent 正向可验证的长程执行演进。其他方向检索覆盖有限；SGLang 1.0.1 未从官方发布页确认，暂不收录。",
       "study": "优先研究 Agent 优化推理系统时的测试门禁与端到端成本；固定任务对比新旧模型。"
+    },
+    {
+      "id": "2026-12-23",
+      "date": "2026-12-23",
+      "window": "北京时间2026-12-22 18:00至2026-12-23 17:55；两项报告仅核实日期",
+      "summary": "新增3条：S级1条，A级2条，B级0条。",
+      "highlights": [
+        "Nested-MoE：从单个预训练 MoE 导出多显存预算模型：通过完整专家的嵌套裁剪与验证器保护蒸馏，减少常驻权重显存。 https://arxiv.org/abs/2612.37744",
+        "METR 独立评估 Anthropic Agent 监督系统：外部评估发现执行前拦截和事后监控仍存在覆盖不足。 https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+        "OpenAI 将安全论证纳入研究推理任务准入：研究推理任务须有已批准的安全论证，由 Control Room 自动执行准入。 https://openai.com/index/openai-safety-cases-update/"
+      ],
+      "trend": "编辑分析：模型权重压缩与 Agent 执行治理分别对应资源效率和可靠性。其他模型、JEPA、计算机操作及推理框架方向检索覆盖有限。",
+      "study": "优先验证 Nested-MoE 在 A800 的实际显存与任务质量；研究 Agent 任务准入、权限隔离和独立审计。"
     }
   ],
   "entries": [
@@ -6485,10 +6497,128 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
           "url": "https://www.anthropic.com/claude/sonnet"
         }
       ]
+    },
+    {
+      "id": "arxiv-2612.37744",
+      "date": "2026-12-23",
+      "published": "北京时间2026-12-23 02:59:11（arXiv v1提交）",
+      "organization": "复旦大学 / 阶跃星辰 / 香港中文大学 / 上海创新研究院",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "推理优化",
+        "训练与对齐",
+        "前沿论文"
+      ],
+      "title": "Nested-MoE：从单个预训练 MoE 导出多显存预算模型",
+      "summary": "通过完整专家的嵌套裁剪与验证器保护蒸馏，减少常驻权重显存。",
+      "problem": "MoE 激活参数少不代表常驻权重少；不同硬件预算分别训练模型成本高。",
+      "technical": "先依据专家间带符号交互、重新校准层输入和答案结束位置约束构造专家删除顺序，再对不同预算子模型联合蒸馏。小模型答案通过验证时，屏蔽大模型对重叠路由专家的直接权重梯度。",
+      "innovations": [
+        "保留完整专家而非切割专家内部宽度",
+        "嵌套子模型共享参数",
+        "用验证结果保护小预算模型的正确预测"
+      ],
+      "comparison": "相对静态专家裁剪增加校准与恢复训练；相对宽度切片保留原始专家投影。不同于量化，主要减少专家数量，可否与量化叠加仍需实测。",
+      "evidence": [
+        {
+          "type": "论文作者实验",
+          "text": "七种骨干、九项基准。Qwen3.5-35B-A3B 半容量子模型保留教师平均准确率的97.1%，BF16权重显存减少45.9%；DeepSeek-V4.1-Flash 保留98.4%，权重显存减少134.5 GiB（28.8%）。"
+        }
+      ],
+      "limitations": [
+        "预印本，未独立复现；权重显存不等于总运行显存；未验证 A800 端到端吞吐、长上下文和 Agent 任务质量；代码与权重链接由论文提供，未运行验证。"
+      ],
+      "recommendation": "在 A800 固定任务集测试原模型与裁剪模型的权重占用、KV容量、TTFT、TPOT、Terminal-Bench及长上下文精度；不要将权重节省直接当作吞吐提升。",
+      "sources": [
+        {
+          "title": "arXiv 原文",
+          "url": "https://arxiv.org/abs/2612.37744"
+        },
+        {
+          "title": "代码",
+          "url": "https://github.com/Transl9/Nested-MoE"
+        },
+        {
+          "title": "模型集合",
+          "url": "https://huggingface.co/collections/Transl/nested-moe"
+        }
+      ]
+    },
+    {
+      "id": "metr-anthropic-control-assessment-2026-12-22",
+      "date": "2026-12-23",
+      "published": "2026-12-22（日期级）",
+      "organization": "METR",
+      "priority": "A",
+      "topics": [
+        "Agent",
+        "AI 安全",
+        "AI 工程基础设施"
+      ],
+      "title": "METR 独立评估 Anthropic Agent 监督系统",
+      "summary": "外部评估发现执行前拦截和事后监控仍存在覆盖不足。",
+      "problem": "长程 Agent 的行为监督不能仅依赖模型分类器。",
+      "technical": "研究人员结合内部记录、访谈和监控测试，评估执行前控制及异步审查的有效性。",
+      "innovations": [
+        "真实组织环境中的独立监督评估"
+      ],
+      "comparison": "与厂商内部评测互补，强调权限隔离和独立审计。",
+      "evidence": [
+        {
+          "type": "第三方评估",
+          "text": "两位研究人员于10月8日至12月11日参与评估；报告指出部分监督机制存在显著不足。"
+        }
+      ],
+      "limitations": [
+        "未证明实际发生恶意破坏；未验证完整攻击链；精确发布时间未核实。"
+      ],
+      "recommendation": "研究最小权限、独立审计日志、执行前门禁及故障隔离。",
+      "sources": [
+        {
+          "title": "METR 原始报告",
+          "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/"
+        }
+      ]
+    },
+    {
+      "id": "openai-safety-cases-update-2026-12-22",
+      "date": "2026-12-23",
+      "published": "2026-12-22（官方日期级）",
+      "organization": "OpenAI",
+      "priority": "A",
+      "topics": [
+        "Agent",
+        "AI 安全",
+        "AI 工程基础设施"
+      ],
+      "title": "OpenAI 将安全论证纳入研究推理任务准入",
+      "summary": "研究推理任务须有已批准的安全论证，由 Control Room 自动执行准入。",
+      "problem": "大规模 Agent 研究需要可执行的风险控制与停止机制。",
+      "technical": "任务启动前核验模型对齐、运行边界及监控能力；超出既有论证范围需重新审批。",
+      "innovations": [
+        "将审批要求绑定到研究基础设施的任务准入"
+      ],
+      "comparison": "从人工流程推进到运行时强制门禁。",
+      "evidence": [
+        {
+          "type": "官方自述",
+          "text": "大型协作实验暂停后于10月20日以64并发恢复，10月28日在更严格监控下提高至2048。"
+        }
+      ],
+      "limitations": [
+        "官方自述，未独立验证有效性；精确发布时间未核实。"
+      ],
+      "recommendation": "将任务权限、资源配额、监控与停止条件纳入 Agent 平台准入设计。",
+      "sources": [
+        {
+          "title": "OpenAI 官方报告",
+          "url": "https://openai.com/index/openai-safety-cases-update/"
+        }
+      ]
     }
   ]
-}
-</script>
+}</script>
 <!-- RADAR_DATA_END -->
 <script>
 (function(){
