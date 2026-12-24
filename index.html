@@ -26,9 +26,10 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 </main>
 <footer><div class="wrap">AI TECH RADAR · 重要性等级为编辑判断，并非模型能力排名。官方宣称与第三方复测分开标注。<br>本 HTML 采用单文件嵌入 JSON 的格式，后续可按稳定 ID 合并增量内容。由 GitHub 保存版本历史，通过 GitHub Pages 提供固定访问地址。</div></footer>
 <!-- RADAR_DATA_BEGIN: preserve existing entry IDs and issue IDs when updating -->
-<script id="radar-data" type="application/json">{
+<script id="radar-data" type="application/json">
+{
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T17:55:58+08:00",
+  "updatedAt": "2026-12-24T17:58:05+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -771,6 +772,19 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：模型权重压缩与 Agent 执行治理分别对应资源效率和可靠性。其他模型、JEPA、计算机操作及推理框架方向检索覆盖有限。",
       "study": "优先验证 Nested-MoE 在 A800 的实际显存与任务质量；研究 Agent 任务准入、权限隔离和独立审计。"
+    },
+    {
+      "id": "2026-12-24",
+      "date": "2026-12-24",
+      "window": "北京时间2026-12-23 18:00至2026-12-24 17:58；GLM和Datadog为日期级证据",
+      "summary": "新增3条：S级2条，A级1条。",
+      "highlights": [
+        "GLM-5.4 开放权重与 Loop Transformer 推理适配：此前11月发布的模型本期开放权重；754B MoE、约32B激活，78个存储层展开为106个执行槽。 https://huggingface.co/zai-org/GLM-5.4",
+        "BitsEvolve：Agent 驱动的推理系统自动优化：将性能观测、代码修改、基准测试和验收组成自动迭代闭环。 https://www.datadoghq.com/blog/ai/building-high-interactivity-inference-stack-with-bitsevolve/",
+        "Agent-Venus：兼顾任务能力、安全与执行效率的MoE Agent：35BA3B及125BA6B多模态Agent，联合优化环境、执行框架及训练监督。 https://arxiv.org/abs/2612.39625"
+      ],
+      "trend": "编辑分析：循环模型的运行时状态管理与Agent驱动跨层优化值得关注。Google医疗Embedding及NVIDIA Dory旧发布不重复收录；其他厂商及JEPA方向覆盖有限。",
+      "study": "优先研究GLM循环执行槽、双bank KV与BitsEvolve的SLA约束自动验收。"
     }
   ],
   "entries": [
@@ -6616,9 +6630,143 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
           "url": "https://openai.com/index/openai-safety-cases-update/"
         }
       ]
+    },
+    {
+      "id": "zai-glm54-open-weights-2026-12-23",
+      "date": "2026-12-24",
+      "published": "2026-12-23/24（开放权重公告，日期级）",
+      "organization": "Z.ai / vLLM",
+      "priority": "S",
+      "topics": [
+        "新模型",
+        "模型架构",
+        "推理优化",
+        "KV Cache"
+      ],
+      "title": "GLM-5.4 开放权重与 Loop Transformer 推理适配",
+      "summary": "此前11月发布的模型本期开放权重；754B MoE、约32B激活，78个存储层展开为106个执行槽。",
+      "problem": "在不同比增加参数存储的情况下扩大每token计算深度，并控制重复层缓存开销。",
+      "technical": "26层前段、28层循环两次、24层后段。第二轮共享权重及第一轮top-k选择，但维护独立128-token滑窗KV；联合注意力使用第一轮稀疏前缀和第二轮局部状态。vLLM将循环展开为执行槽，按槽管理缓存。",
+      "innovations": [
+        "共享参数但分离运行时状态",
+        "双bank稀疏注意力",
+        "支持MTP/DFlash2及PD分离"
+      ],
+      "comparison": "普通Transformer每层执行一次；循环增加计算深度而非同比增加权重。循环本身不意味着可以在同一次decode中插入用户消息。",
+      "evidence": [
+        {
+          "type": "框架团队报告",
+          "text": "GB300上AgentX单会话P90交互速度465 tok/s/user；512会话总输入输出吞吐65.6K tok/s/GPU，约97%前缀命中。TP8特化decode单会话12.80→8.90ms。"
+        }
+      ],
+      "limitations": [
+        "不是独立复现；高缓存命中吞吐不可当作纯生成速度。",
+        "官方配方未列A800，MXFP8及稀疏后端需单独验证。",
+        "权重开放并非模型首次发布；许可证需单独核查。"
+      ],
+      "recommendation": "重点研究执行槽与KV cache group、双bank softmax合并、PD传输及CUDA Graph；先核查SM80后端与权重容量。",
+      "sources": [
+        {
+          "title": "官方模型卡",
+          "url": "https://huggingface.co/zai-org/GLM-5.4"
+        },
+        {
+          "title": "vLLM技术报告",
+          "url": "https://vllm.ai/blog/2026-12-23-glm54-day0"
+        },
+        {
+          "title": "部署配方",
+          "url": "https://recipes.vllm.ai/zai-org/GLM-5.4"
+        }
+      ]
+    },
+    {
+      "id": "datadog-bitsevolve-2026-12-23",
+      "date": "2026-12-24",
+      "published": "2026-12-23（日期级）",
+      "organization": "Datadog",
+      "priority": "S",
+      "topics": [
+        "推理优化",
+        "Agent",
+        "AI 工程基础设施"
+      ],
+      "title": "BitsEvolve：Agent 驱动的推理系统自动优化",
+      "summary": "将性能观测、代码修改、基准测试和验收组成自动迭代闭环。",
+      "problem": "高交互速度与单位GPU成本之间存在权衡，人工跨层优化耗时。",
+      "technical": "Agent利用profiling和评测工具提出调度、算子等修改，固定权重、量化和采样设置，以正确性及性能为验收条件；采用自适应树状推测解码、专家复制及GEMM流水线。",
+      "innovations": [
+        "跨系统层自动优化",
+        "以交互速度约束下的成本效率为目标"
+      ],
+      "comparison": "不同于仅生成kernel代码，优化对象覆盖完整推理栈。",
+      "evidence": [
+        {
+          "type": "厂商自述",
+          "text": "AgentX中在P90交互速度至少200 tok/s/user的区间，最优Harmony运行的总token/GPU美元为公开最优运行的2.25倍；四张B200单并发中位decode超过1300输出tok/s。"
+        }
+      ],
+      "limitations": [
+        "自研引擎与厂商实验，未独立复现；成本指标不等于任务成功成本。",
+        "精确发布时间未核实。"
+      ],
+      "recommendation": "建立固定流量、精度回归、SLA约束和自动回滚的优化流水线，先在A800上复现实验方法而非性能数字。",
+      "sources": [
+        {
+          "title": "Datadog技术博客",
+          "url": "https://www.datadoghq.com/blog/ai/building-high-interactivity-inference-stack-with-bitsevolve/"
+        }
+      ]
+    },
+    {
+      "id": "arxiv-2612.39625",
+      "date": "2026-12-24",
+      "published": "2026-12-24 01:59:36 北京时间（arXiv v1）",
+      "organization": "Ant Group / inclusionAI",
+      "priority": "A",
+      "topics": [
+        "Agent",
+        "计算机操作",
+        "新模型",
+        "训练优化"
+      ],
+      "title": "Agent-Venus：兼顾任务能力、安全与执行效率的MoE Agent",
+      "summary": "35BA3B及125BA6B多模态Agent，联合优化环境、执行框架及训练监督。",
+      "problem": "长任务中能力提升不必然带来权限遵守，安全训练也可能导致过度拒绝。",
+      "technical": "通过失败及高成本成功案例迭代可验证环境、harness和过程监督；构造意图、证据及权限反事实训练样本，分阶段后训练。",
+      "innovations": [
+        "能力与权限约束联合训练",
+        "执行效率纳入评测"
+      ],
+      "comparison": "不只评估任务成功率，还考察安全行为与生成token开销。",
+      "evidence": [
+        {
+          "type": "论文作者报告",
+          "text": "125BA6B在16项同harness对照中12项减少生成token，最大61.7%；并非平均降幅。"
+        }
+      ],
+      "limitations": [
+        "预印本，未独立复现。35B模型卡为Apache-2.0，125B为Qwen Community License 1.0。"
+      ],
+      "recommendation": "固定harness比较成功率、越权率、过度拒绝及完整任务成本。",
+      "sources": [
+        {
+          "title": "论文",
+          "url": "https://arxiv.org/abs/2612.39625"
+        },
+        {
+          "title": "35B模型卡",
+          "url": "https://huggingface.co/inclusionAI/Agent-Venus-35BA3B"
+        },
+        {
+          "title": "125B模型卡",
+          "url": "https://huggingface.co/inclusionAI/Agent-Venus-125BA6B"
+        }
+      ]
     }
   ]
-}</script>
+}
+</script>
 <!-- RADAR_DATA_END -->
 <script>
 (function(){
