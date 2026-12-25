@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T17:58:05+08:00",
+  "updatedAt": "2026-12-25T17:58:19+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -785,6 +785,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：循环模型的运行时状态管理与Agent驱动跨层优化值得关注。Google医疗Embedding及NVIDIA Dory旧发布不重复收录；其他厂商及JEPA方向覆盖有限。",
       "study": "优先研究GLM循环执行槽、双bank KV与BitsEvolve的SLA约束自动验收。"
+    },
+    {
+      "id": "2026-12-25",
+      "date": "2026-12-25",
+      "window": "北京时间12月24日18:00至12月25日17:58；两条为日期级候选补录，无法确认严格24小时首次发布。",
+      "summary": "新增2条日期级补录。",
+      "highlights": [
+        "Hy4.1 flash：混合稀疏注意力、LatentMoE与共享缓存推测解码：220B多模态模型，约12B激活，1M上下文，开放权重及INT4版本。 https://huggingface.co/tencent/Hy4.1-flash",
+        "Ling-Harness：长程编码任务的确定性执行控制：将输出恢复、上下文压缩、工具执行与验证机制下沉到执行框架。 https://github.com/inclusionAI/Ling-Harness"
+      ],
+      "trend": "编辑分析：混合模型架构与长程Agent执行控制值得关注。Sage-NCP首次权重发布时间早于窗口且原始模型卡读取失败；EIM-1官方报告标注12月23日，未重复收录。",
+      "study": "优先研究DFly2.1共享KV和稀疏索引，以及Agent框架级恢复与验收。"
     }
   ],
   "entries": [
@@ -6761,6 +6773,94 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "125B模型卡",
           "url": "https://huggingface.co/inclusionAI/Agent-Venus-125BA6B"
+        }
+      ]
+    },
+    {
+      "id": "tencent-hy41-flash-2026-12-24",
+      "date": "2026-12-25",
+      "published": "2026-12-24（日期级证据，精确时刻未核实）",
+      "organization": "Tencent Hunyuan",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "开源模型",
+        "推理优化",
+        "计算机操作"
+      ],
+      "title": "Hy4.1 flash：混合稀疏注意力、LatentMoE与共享缓存推测解码",
+      "summary": "220B多模态模型，约12B激活，1M上下文，开放权重及INT4版本。",
+      "problem": "长上下文和多模态Agent需要兼顾权重容量、注意力开销与交互延迟。",
+      "technical": "42层骨干包含12层稀疏注意力及30层SWA；稀疏选择最多2048 token，SWA窗口512。LatentMoE在1536维潜空间执行路由专家，每token激活512个专家中的16个。Engram通过哈希检索二元和三元词组嵌入；五层DFly2.1草稿器复用目标模型KV及稀疏索引。",
+      "innovations": [
+        "混合注意力与潜空间专家",
+        "约64B Engram参数",
+        "草稿器复用目标模型状态"
+      ],
+      "comparison": "与普通全注意力MoE相比，混合注意力限制部分层的历史状态；与独立草稿模型相比，共享KV及索引可减少重复状态管理。实际收益需实测。",
+      "evidence": [
+        {
+          "type": "官方模型卡",
+          "text": "OSWorld 2.1在WorkBuddy中达到74.9%，较前代增加6.8个百分点；提供vLLM与SGLang部署说明。"
+        }
+      ],
+      "limitations": [
+        "厂商自测，未独立复现；A800兼容性及Engram实际访存成本未验证；首次发布小时未核实。"
+      ],
+      "recommendation": "重点研究IndexPool、SWA缓存分组、Engram存储与DFly2.1共享KV，固定流量验证TTFT、TPOT及任务成功率。",
+      "sources": [
+        {
+          "title": "官方模型卡",
+          "url": "https://huggingface.co/tencent/Hy4.1-flash"
+        },
+        {
+          "title": "官方中文说明",
+          "url": "https://huggingface.co/tencent/Hy4.1-flash/blob/main/README_CN.md"
+        },
+        {
+          "title": "12月25日报道",
+          "url": "https://pandaily.com/tencent-hunyuan-hy4-1-flash-open-weight-220b-parameters-1m-context"
+        }
+      ]
+    },
+    {
+      "id": "inclusionai-ling-harness-2026-12-24",
+      "date": "2026-12-25",
+      "published": "2026-12-24（报道日期，首次公开小时未核实）",
+      "organization": "inclusionAI",
+      "priority": "A",
+      "topics": [
+        "Agent",
+        "Coding Agent",
+        "AI工程基础设施"
+      ],
+      "title": "Ling-Harness：长程编码任务的确定性执行控制",
+      "summary": "将输出恢复、上下文压缩、工具执行与验证机制下沉到执行框架。",
+      "problem": "数小时的编码任务可能出现重复输出、压缩丢失目标及工具执行挂起。",
+      "technical": "内置插件负责异常输出恢复、保留任务锚点的上下文压缩、确定性工具语义、并行子Agent及可选独立只读验证。",
+      "innovations": [
+        "框架级恢复与停止机制",
+        "独立验证上下文"
+      ],
+      "comparison": "相较仅靠提示词约束，确定性执行逻辑更容易测试，但不能保证模型任务正确。",
+      "evidence": [
+        {
+          "type": "官方仓库",
+          "text": "MIT许可，基于pi，支持CLI、headless、RPC和SDK；未见独立性能对照。"
+        }
+      ],
+      "limitations": [
+        "无内置权限隔离系统，生产使用需外部沙箱。首次公开精确时间未核实。"
+      ],
+      "recommendation": "对比固定模型下的任务成功率、重复调用、压缩后恢复率和任务总成本。",
+      "sources": [
+        {
+          "title": "官方仓库",
+          "url": "https://github.com/inclusionAI/Ling-Harness"
+        },
+        {
+          "title": "12月24日报道",
+          "url": "https://pandaily.com/ant-group-inclusionai-ling-harness-terminal-coding-agent-long-horizon-open-source"
         }
       ]
     }
