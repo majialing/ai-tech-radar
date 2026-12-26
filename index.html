@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T17:58:19+08:00",
+  "updatedAt": "2026-12-26T17:58:02+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -797,6 +797,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "编辑分析：混合模型架构与长程Agent执行控制值得关注。Sage-NCP首次权重发布时间早于窗口且原始模型卡读取失败；EIM-1官方报告标注12月23日，未重复收录。",
       "study": "优先研究DFly2.1共享KV和稀疏索引，以及Agent框架级恢复与验收。"
+    },
+    {
+      "id": "2026-12-26",
+      "date": "2026-12-26",
+      "window": "北京时间12月25日18:00至12月26日17:58；Ling发布时间来自第三方追踪，Kimi为日期级补录。",
+      "summary": "新增2条，S级1条、A级1条。",
+      "highlights": [
+        "Ling-3.3-flash：KDA与压缩稀疏注意力混合架构：MIT开放权重，约560B总参数、25B激活，原生图文视频输入，1M上下文。 https://huggingface.co/inclusionAI/Ling-3.3-flash",
+        "Kimi K3.2 Flash：快慢模型协同与产品推广：中文官方公告披露1M多模态Flash模型及与Pro协同的任务案例，属于补录而非首次发布。 https://www.kimi.com/news/kimi-k3-2-flash"
+      ],
+      "trend": "混合注意力状态管理与快慢模型任务路由值得关注。其他框架版本、JEPA、计算机操作及论文候选缺少充分一手时间证据，未收录。",
+      "study": "优先研究KDA/CSA状态生命周期、PD传输与DSpark；其次验证任务级路由成本。"
     }
   ],
   "entries": [
@@ -6861,6 +6873,92 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "12月24日报道",
           "url": "https://pandaily.com/ant-group-inclusionai-ling-harness-terminal-coding-agent-long-horizon-open-source"
+        }
+      ]
+    },
+    {
+      "id": "inclusionai-ling33-flash-2026-12-25",
+      "date": "2026-12-26",
+      "published": "2026-12-25 19:44 UTC（第三方发布追踪；北京时间26日03:44）",
+      "organization": "inclusionAI",
+      "priority": "S",
+      "topics": [
+        "新模型",
+        "模型架构",
+        "推理优化",
+        "AI工程基础设施"
+      ],
+      "title": "Ling-3.3-flash：KDA与压缩稀疏注意力混合架构",
+      "summary": "MIT开放权重，约560B总参数、25B激活，原生图文视频输入，1M上下文。",
+      "problem": "长上下文多模态推理需要同时控制历史状态容量、计算成本和任务质量。",
+      "technical": "72层中63层KDA、9层CSA；512路由专家，每token激活8个，另有1个共享专家。Indexer压缩比4、Top-k 2048。KDA与CSA的状态生命周期不同，需要分别管理循环状态与历史缓存。",
+      "innovations": [
+        "7:1混合线性与压缩稀疏注意力",
+        "官方SGLang部署配方覆盖DSpark、HiCache及PD分离"
+      ],
+      "comparison": "相较全注意力模型，混合架构可能降低长序列状态开销，但不能直接从层数推导吞吐收益；与前代同参数规模，模型卡报告AA指数30→41。",
+      "evidence": [
+        {
+          "type": "官方模型卡（厂商披露）",
+          "text": "Terminal-Bench-Science 19.1%→39.0%，AutomationBench-AA 64.4→78.7；AA指数30→41。架构表为564B，介绍为560B近似值。官方配方列出H200/B200/GB300。"
+        }
+      ],
+      "limitations": [
+        "未独立复现；未确认A800支持；不能把模型质量提升单独归因于架构。"
+      ],
+      "recommendation": "检查KDA状态的分配、抢占恢复、prefix复用与CSA缓存分组；对比1M并发下TTFT、TPOT、状态容量及DSpark接受长度。",
+      "sources": [
+        {
+          "title": "官方模型卡",
+          "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash"
+        },
+        {
+          "title": "SGLang部署配方（模型卡链接）",
+          "url": "https://docs.sglang.io/cookbook/autoregressive/InclusionAI/Ling-3.3-flash"
+        },
+        {
+          "title": "发布追踪",
+          "url": "https://newaimodels.org/releases"
+        }
+      ]
+    },
+    {
+      "id": "kimi-k32-flash-cn-rollout-2026-12-25",
+      "date": "2026-12-26",
+      "published": "2026-12-25（中文官方公告及周报日期，小时未核实；初始发布报道为12月22日）",
+      "organization": "Moonshot AI",
+      "priority": "A",
+      "topics": [
+        "新模型",
+        "Agent",
+        "Coding Agent"
+      ],
+      "title": "Kimi K3.2 Flash：快慢模型协同与产品推广",
+      "summary": "中文官方公告披露1M多模态Flash模型及与Pro协同的任务案例，属于补录而非首次发布。",
+      "problem": "高频子任务与复杂规划使用同一高成本模型未必经济。",
+      "technical": "官方案例由K3.1 Pro规划，10个K3.2 Flash子Agent并行执行Blender项目。",
+      "innovations": [
+        "按任务复杂度分配模型"
+      ],
+      "comparison": "相较全程使用Pro，快慢模型协同可能降低任务耗时与token消耗，但依赖任务可分解性。",
+      "evidence": [
+        {
+          "type": "官方产品周报（厂商自述）",
+          "text": "72场景Blender项目耗时3.5→1.8小时，token使用约减少65%。"
+        }
+      ],
+      "limitations": [
+        "单一案例，未独立复现；不能据此推导GPU成本；API与权重可用性未核实。"
+      ],
+      "recommendation": "固定任务集比较单模型与分层路由的成功率、总token、关键路径耗时及实际成本。",
+      "sources": [
+        {
+          "title": "中文公告",
+          "url": "https://www.kimi.com/news/kimi-k3-2-flash"
+        },
+        {
+          "title": "官方周报",
+          "url": "https://www.kimi.com/en/product-updates/weekly-update-2026-12-22"
         }
       ]
     }
