@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T17:58:02+08:00",
+  "updatedAt": "2026-12-27T18:01:35+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -809,6 +809,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "混合注意力状态管理与快慢模型任务路由值得关注。其他框架版本、JEPA、计算机操作及论文候选缺少充分一手时间证据，未收录。",
       "study": "优先研究KDA/CSA状态生命周期、PD传输与DSpark；其次验证任务级路由成本。"
+    },
+    {
+      "id": "2026-12-27",
+      "date": "2026-12-27",
+      "window": "北京时间12月26日18:00至12月27日18:00；DSpine2为窗口外候选补录，官方仅确认月份。",
+      "summary": "新增1条补录；未确认严格窗口内S级新发布。",
+      "highlights": [
+        "DSpine2：DeepSeek-V4.1-Flash-1214 并行草稿模型：腾讯官方公开 B=8 草稿权重及 SGLang 推理支持，值得与 DSpark 对照。 https://huggingface.co/tencent/DeepSeek-V4.1-Flash-1214-DSpine2-b8"
+      ],
+      "trend": "并行草稿模型值得跟踪；12月27日模型供应链安全报道源于12月23日JFrog研究，未作为新事件收录。Grok预发布成绩缺乏充分独立证据。",
+      "study": "优先对比 DSpine2 与 DSpark 的端到端成本及长上下文多并发性能；模型导入固定revision和哈希。"
     }
   ],
   "entries": [
@@ -6959,6 +6970,47 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "官方周报",
           "url": "https://www.kimi.com/en/product-updates/weekly-update-2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "tencent-dspine2-deepseek-v41-1214-2026-12",
+      "date": "2026-12-27",
+      "published": "2026-12-25（第三方报道；官方仅确认12月，作为补录）",
+      "organization": "Tencent",
+      "priority": "S",
+      "topics": [
+        "推理优化",
+        "开源"
+      ],
+      "title": "DSpine2：DeepSeek-V4.1-Flash-1214 并行草稿模型",
+      "summary": "腾讯官方公开 B=8 草稿权重及 SGLang 推理支持，值得与 DSpark 对照。",
+      "problem": "串行草稿生成增加每轮验证前的延迟，独立并行预测又可能削弱 token 间依赖。",
+      "technical": "DSpine 系列通过跨草稿层传递相邻位置预测特征，在深度方向引入因果依赖；DSpine2 提供面向 1214 checkpoint 的并行草稿模型。",
+      "innovations": [
+        "并行草稿与跨层相邻因果信息结合",
+        "面向 DeepSeek-V4.1-Flash-1214 的 B=8 草稿权重"
+      ],
+      "comparison": "与 DSpark、DFlash2 对照时应固定目标模型、草稿长度、采样参数及负载；不能把不同模型上的接受长度直接换算成吞吐。",
+      "evidence": [
+        {
+          "type": "官方模型卡及代码仓库",
+          "text": "Apache-2.0 草稿权重，B=8；仓库列出 SGLang 1.0.0 适配。"
+        }
+      ],
+      "limitations": [
+        "首次发布时间未获官方精确确认，属于补录。",
+        "未验证 A800/SM80 兼容性或实际吞吐收益。"
+      ],
+      "recommendation": "在相同1214目标模型上比较 DSpark 与 DSpine2 的接受长度、草稿耗时、验证耗时、TPOT、并发吞吐和显存。",
+      "sources": [
+        {
+          "title": "官方代码",
+          "url": "https://github.com/tencent/dspine/"
+        },
+        {
+          "title": "官方权重",
+          "url": "https://huggingface.co/tencent/DeepSeek-V4.1-Flash-1214-DSpine2-b8"
         }
       ]
     }
