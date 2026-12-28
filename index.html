@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T18:01:35+08:00",
+  "updatedAt": "2026-12-28T18:01:37+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -820,6 +820,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "并行草稿模型值得跟踪；12月27日模型供应链安全报道源于12月23日JFrog研究，未作为新事件收录。Grok预发布成绩缺乏充分独立证据。",
       "study": "优先对比 DSpine2 与 DSpark 的端到端成本及长上下文多并发性能；模型导入固定revision和哈希。"
+    },
+    {
+      "id": "2026-12-28",
+      "date": "2026-12-28",
+      "window": "北京时间12月27日18:00至12月28日18:00；PR采用日期级证据。",
+      "summary": "新增 A 级工程观察1条；未确认严格窗口内重大新模型。",
+      "highlights": [
+        "DSpark 可变草稿长度与跨请求卷积隔离修复提案：PR #62252 提议允许短于 checkpoint 默认长度的草稿，并修复共享草稿类中分组卷积跨请求混合的问题。"
+      ],
+      "trend": "推测解码优化应同时关注草稿长度、验证成本与请求隔离。Ling-3.3-flash 今日报道为旧事件；OpenMOSS ETA-RL-27B 缺少已核实一手资料，暂不收录。",
+      "study": "检查自身 DSpark 实现的 block size 传播、请求边界和单请求/多请求一致性；固定目标模型比较不同草稿长度。"
     }
   ],
   "entries": [
@@ -7011,6 +7022,44 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "官方权重",
           "url": "https://huggingface.co/tencent/DeepSeek-V4.1-Flash-1214-DSpine2-b8"
+        }
+      ]
+    },
+    {
+      "id": "sglang-pr-62252-dspark-short-draft",
+      "date": "2026-12-28",
+      "published": "2026-12-27（GitHub日期；精确创建时间未核实）",
+      "organization": "SGLang",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "开源"
+      ],
+      "title": "DSpark 可变草稿长度与跨请求卷积隔离修复提案",
+      "summary": "PR #62252 提议允许短于 checkpoint 默认长度的草稿，并修复共享草稿类中分组卷积跨请求混合的问题。",
+      "problem": "固定草稿长度可能在验证成本高时抵消推测解码收益；运行时与模型 block size 不一致可能破坏请求隔离。",
+      "technical": "将解析后的 block size 传给草稿模型，允许 2 至 gamma+1 的 speculative-num-draft-tokens，检查参数冲突，并跳过超出短块的卷积位置。",
+      "innovations": [
+        "运行时草稿长度可配置",
+        "请求边界一致性回归测试"
+      ],
+      "comparison": "固定长度与较短长度需要比较每轮提交 token 数、draft/verify 耗时和并发吞吐；不等于动态自适应调度。",
+      "evidence": [
+        {
+          "type": "上游开放PR作者报告",
+          "text": "CPU 回归测试检查单请求与批处理结果一致；作者尚无 GPU 精度或速度结果。"
+        }
+      ],
+      "limitations": [
+        "PR 尚未合并；精确创建时间未核实，按日期级收录。",
+        "DeepSeek V4、Ernie 5.5、Ling V3 草稿实现未被此 PR 修改。",
+        "未验证 A800 或性能收益。"
+      ],
+      "recommendation": "检查自身 DSpark 实现的 block size 传播、请求边界和单请求/多请求一致性；固定目标模型比较不同草稿长度。",
+      "sources": [
+        {
+          "title": "SGLang PR #62252",
+          "url": "https://github.com/sgl-project/sglang/pull/62252"
         }
       ]
     }
