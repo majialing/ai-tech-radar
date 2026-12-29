@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T18:01:37+08:00",
+  "updatedAt": "2026-12-29T18:04:48+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -831,6 +831,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "推测解码优化应同时关注草稿长度、验证成本与请求隔离。Ling-3.3-flash 今日报道为旧事件；OpenMOSS ETA-RL-27B 缺少已核实一手资料，暂不收录。",
       "study": "检查自身 DSpark 实现的 block size 传播、请求边界和单请求/多请求一致性；固定目标模型比较不同草稿长度。"
+    },
+    {
+      "id": "2026-12-29",
+      "date": "2026-12-29",
+      "window": "北京时间12月28日18:00至12月29日18:00；部分来源仅日期级核验",
+      "summary": "新增2条；MAGI-2 与 Beam 推理技术报告。",
+      "highlights": [
+        "MAGI-2 482B 开放权重与 vLLM-Omni Day-0 支持：音视频联合扩散模型，482B 总参数、约27B激活；官方推理代码与权重已公开。",
+        "Beam 1.0 推理优化技术报告：量化、Kernel 与 DFlash2：12月28日官方博客披露四种引擎的部署优化，属于技术报告而非新模型发布。"
+      ],
+      "trend": "多模态扩散模型与自回归模型均在探索专家低精度、通信优化和运行时复用，但状态管理机制不同。",
+      "study": "优先阅读 MAGI-2 Ulysses 专家头分片与 Beam DFlash2 部署；区分单次测试、厂商自述和独立验证。Grok 4.8 尚无确认发布；其他方向未取得充分一手证据。"
     }
   ],
   "entries": [
@@ -7060,6 +7072,95 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "SGLang PR #62252",
           "url": "https://github.com/sgl-project/sglang/pull/62252"
+        }
+      ]
+    },
+    {
+      "id": "sandai-magi2-482b-2026-12-29",
+      "date": "2026-12-29",
+      "published": "2026-12-29",
+      "organization": "Sand.ai / vLLM-Omni",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "开源模型",
+        "推理优化",
+        "多模态"
+      ],
+      "title": "MAGI-2 482B 开放权重与 vLLM-Omni Day-0 支持",
+      "summary": "音视频联合扩散模型，482B 总参数、约27B激活；官方推理代码与权重已公开。",
+      "problem": "联合生成同步音视频，同时控制超大 MoE 权重容量和通信开销。",
+      "technical": "40层 DiT，中间36层为多头 latent MoE。音视频及文本共享序列，音视频采用不同噪声调度，16步联合去噪。16个路由头各自选择256个专家中的8个。vLLM-Omni 将路由头分片，利用 Ulysses all-to-all 在序列与头布局间转换，专家选择与聚合在本地完成。",
+      "innovations": [
+        "联合音视频去噪，支持文本、首帧及多模态参考输入。",
+        "按路由头放置专家，通信发生在专家选择前和聚合后。",
+        "支持专家低精度计算及请求内 DiT 中间结果缓存。"
+      ],
+      "comparison": "不同于自回归 LLM 的逐 token decode，DiT 对整段潜变量反复去噪；优化重点是每步计算、通信和跨步复用。",
+      "evidence": [
+        {
+          "type": "官方模型卡",
+          "text": "482B、约27B激活，540p/720p，16步采样，不使用 CFG。"
+        },
+        {
+          "type": "框架团队测试",
+          "text": "8 B300、10秒视频：FlashInfer BF16 113.36秒、峰值173.42 GiB；NVFP4 111.58秒、89.41 GiB；MXFP8 114.15秒、114.73 GiB。每配置仅测一次。"
+        }
+      ],
+      "limitations": [
+        "量化性能不能由单次测试推导稳定加速；量化输出可能变化。",
+        "未验证 A800 兼容性；官方原始实现要求8张约240GB GPU。",
+        "开放权重不等于商业使用许可，需核对许可证。"
+      ],
+      "recommendation": "研究 Ulysses 头分片、专家通信及 Cache-DiT 与自回归 KV Cache 的区别。",
+      "sources": [
+        {
+          "title": "官方模型卡",
+          "url": "https://huggingface.co/sand-ai/MAGI-2"
+        },
+        {
+          "title": "官方推理代码",
+          "url": "https://github.com/SandAI-org/MAGI-2"
+        },
+        {
+          "title": "vLLM-Omni 技术博客",
+          "url": "https://vllm.ai/blog/2026-12-29-magi2-day0"
+        }
+      ]
+    },
+    {
+      "id": "reflection-beam-serving-2026-12-28",
+      "date": "2026-12-29",
+      "published": "2026-12-28",
+      "organization": "Reflection AI",
+      "priority": "A",
+      "topics": [
+        "推理优化",
+        "AI 基础设施"
+      ],
+      "title": "Beam 1.0 推理优化技术报告：量化、Kernel 与 DFlash2",
+      "summary": "12月28日官方博客披露四种引擎的部署优化，属于技术报告而非新模型发布。",
+      "problem": "501B 模型长上下文部署成本与生成延迟。",
+      "technical": "PTQ FP8/NVFP4、架构专用 kernel、DFlash2 草稿器，覆盖 vLLM、SGLang、TokenSpeed、TensorRT-LLM。",
+      "innovations": [
+        "量化与推测解码联合部署。"
+      ],
+      "comparison": "官方称1M上下文从8 B300降至4 B300。",
+      "evidence": [
+        {
+          "type": "厂商自述",
+          "text": "量化保留约99%基准质量；DFlash2 单用户生成速度提升2–3倍。"
+        }
+      ],
+      "limitations": [
+        "未独立复现；精确发布时间未核实，日期级补录。",
+        "不可直接外推至 A800 或高并发。"
+      ],
+      "recommendation": "对照不同引擎的量化、推测解码配置与并发测试口径。",
+      "sources": [
+        {
+          "title": "官方技术博客",
+          "url": "https://reflection.ai/blog/beam-inference-efficiency"
         }
       ]
     }
