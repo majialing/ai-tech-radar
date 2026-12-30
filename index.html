@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T18:04:48+08:00",
+  "updatedAt": "2026-12-30T09:57:05Z",
   "issues": [
     {
       "id": "2026-10-25",
@@ -843,6 +843,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "多模态扩散模型与自回归模型均在探索专家低精度、通信优化和运行时复用，但状态管理机制不同。",
       "study": "优先阅读 MAGI-2 Ulysses 专家头分片与 Beam DFlash2 部署；区分单次测试、厂商自述和独立验证。Grok 4.8 尚无确认发布；其他方向未取得充分一手证据。"
+    },
+    {
+      "id": "2026-12-30",
+      "date": "2026-12-30",
+      "window": "北京时间12月29日18:00至12月30日约17:57；LossSlice采用日期级证据",
+      "summary": "新增2条；全双工Agent与共享KV训练优化。",
+      "highlights": [
+        "MiniCPM-o 5.5 开放权重：全双工多模态 Agent：35B-A3B MoE，12月23日API上线，29日开放权重；第三方追踪为29日15:14 UTC。",
+        "LossSlice：Shared-KV 架构下的稀疏监督训练优化：12月29日论文、30日HF论文页提交；利用共享KV减少无监督位置的上层计算。"
+      ],
+      "trend": "模型计算与交互逐渐解耦：实时输入、输出与工具执行共享时间线，训练中上下文读取与位置更新也可分离。",
+      "study": "优先研究 OmniAgent-Flow 会话调度与 LossSlice 依赖追踪。MemGist 和 GWM-Elysium 论文早于窗口或精确时间不足，暂作观察；其他厂商及框架未取得充分新证据。"
     }
   ],
   "entries": [
@@ -7161,6 +7173,96 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "官方技术博客",
           "url": "https://reflection.ai/blog/beam-inference-efficiency"
+        }
+      ]
+    },
+    {
+      "id": "openbmb-minicpm-o55-openweights-2026-12-29",
+      "date": "2026-12-30",
+      "published": "2026-12-29",
+      "organization": "OpenBMB",
+      "priority": "S",
+      "topics": [
+        "多模态",
+        "Agent",
+        "模型架构"
+      ],
+      "title": "MiniCPM-o 5.5 开放权重：全双工多模态 Agent",
+      "summary": "35B-A3B MoE，12月23日API上线，29日开放权重；第三方追踪为29日15:14 UTC。",
+      "problem": "传统轮次式交互在生成和工具执行期间难以持续接收新输入。",
+      "technical": "OmniAgent-Flow 以时分复用组织音视频输入、语音输出、可变长度推理及工具执行；工具运行期间仍可感知用户输入。",
+      "innovations": [
+        "统一时间线上的全双工工具调用",
+        "DuFlex 交互定制"
+      ],
+      "comparison": "区别于等待整轮生成结束再接收输入的常规请求模式；并不等于任意时刻修改已执行的 GPU kernel。",
+      "evidence": [
+        {
+          "type": "厂商自述",
+          "text": "Omni-StreamingEval 76.6，FDB v1.5 86.4，FDB v3 60.0。"
+        },
+        {
+          "type": "第三方验证",
+          "text": "RuntimeWire 报告匿名读取 BF16 与 GGUF 权重文件成功。"
+        }
+      ],
+      "limitations": [
+        "未独立复现评测或端侧实时性能；未验证 A800 与 vLLM 全双工支持。"
+      ],
+      "recommendation": "研究会话级调度、输入输出时间线、打断时的 KV 状态与工具取消语义。",
+      "sources": [
+        {
+          "title": "官方仓库",
+          "url": "https://github.com/OpenBMB/MiniCPM-o"
+        },
+        {
+          "title": "模型卡",
+          "url": "https://huggingface.co/openbmb/MiniCPM-o-5_5"
+        },
+        {
+          "title": "第三方下载核验",
+          "url": "https://runtimewire.com/article/openbmb-minicpm-o-5-5-open-weights-self-hosting"
+        }
+      ]
+    },
+    {
+      "id": "arxiv-2612.46746-lossslice",
+      "date": "2026-12-30",
+      "published": "2026-12-29",
+      "organization": "苏州大学等",
+      "priority": "S",
+      "topics": [
+        "训练优化",
+        "模型架构",
+        "Agent"
+      ],
+      "title": "LossSlice：Shared-KV 架构下的稀疏监督训练优化",
+      "summary": "12月29日论文、30日HF论文页提交；利用共享KV减少无监督位置的上层计算。",
+      "problem": "Agent轨迹中工具输出很长，但两个语料中仅9–15%位置参与损失。",
+      "technical": "下层 Producer 仍构建完整上下文KV，上层 Reader 从监督位置反向追踪依赖，仅计算必要位置；局部状态依赖需额外窗口重放。",
+      "innovations": [
+        "在纯只读共享KV条件下保持参数梯度等价",
+        "结合上下文并行负载均衡"
+      ],
+      "comparison": "不同于直接删除工具输出或只屏蔽 loss；仍保留完整上下文访问。",
+      "evidence": [
+        {
+          "type": "论文作者实验",
+          "text": "Gemma-4-E4B 搜索SFT 1.47×、编码SFT 1.37×、在线GRPO更新1.20×；DeepSeek-V4.1-Flash 32K LoRA稳态1.54×，单窗口重放消除94%省略局部历史造成的预测偏差。"
+        }
+      ],
+      "limitations": [
+        "DeepSeek局部状态路径并非严格梯度等价；未独立复现；精确论文发布时间未核实。"
+      ],
+      "recommendation": "结合 DeepSeek V4.1 的 SWA 与共享KV、GLM循环层研究依赖图，区分训练收益和推理收益。",
+      "sources": [
+        {
+          "title": "作者论文页",
+          "url": "https://huggingface.co/papers/2612.46746"
+        },
+        {
+          "title": "代码",
+          "url": "https://github.com/ACEEE-1222/LossSlice"
         }
       ]
     }
