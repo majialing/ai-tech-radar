@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T09:57:05Z",
+  "updatedAt": "2026-12-31T10:02:26Z",
   "issues": [
     {
       "id": "2026-10-25",
@@ -855,6 +855,17 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "模型计算与交互逐渐解耦：实时输入、输出与工具执行共享时间线，训练中上下文读取与位置更新也可分离。",
       "study": "优先研究 OmniAgent-Flow 会话调度与 LossSlice 依赖追踪。MemGist 和 GWM-Elysium 论文早于窗口或精确时间不足，暂作观察；其他厂商及框架未取得充分新证据。"
+    },
+    {
+      "id": "2026-12-31",
+      "date": "2026-12-31",
+      "window": "北京时间12月30日18:00至12月31日18:00；按31日系列公告及官方文档更新收录",
+      "summary": "新增1条S级：Qwen-Audio-4全双工语音与后台任务协同。",
+      "highlights": [
+        "12月30日API上架，31日11:00北京时间系列公告（第三方追踪）；Live、ASR、TTS，闭源托管服务。"
+      ],
+      "trend": "实时Agent从单次请求转向持续会话与异步任务协同。",
+      "study": "研究前后台资源隔离、取消传播、待机状态与延迟SLO。LastKV、Qwen-Image-3.5及XR-2的已知首次发布早于窗口；Grok 5为有限测试线索，不作正式发布。其他框架及论文未取得充分窗口内证据，覆盖有限。"
     }
   ],
   "entries": [
@@ -7263,6 +7274,53 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "代码",
           "url": "https://github.com/ACEEE-1222/LossSlice"
+        }
+      ]
+    },
+    {
+      "id": "qwen-audio-4-series-2026-12-31",
+      "date": "2026-12-31",
+      "published": "2026-12-31",
+      "organization": "阿里通义",
+      "priority": "S",
+      "topics": [
+        "Agent",
+        "模型架构",
+        "多模态",
+        "推理服务"
+      ],
+      "title": "Qwen-Audio-4：前台语音与后台推理协同",
+      "summary": "12月30日API上架，31日11:00北京时间系列公告（第三方追踪）；Live、ASR、TTS，闭源托管服务。",
+      "problem": "复杂工具任务阻塞实时对话，用户补充或取消任务时需要协调会话与后台执行状态。",
+      "technical": "Live采用前台语音模型和后台推理模型协同；Client模式由应用执行任务，Responses模式由平台调用后台模型；支持双向打断、任务修改与取消、待机唤醒。控制连接与媒体连接可分离。",
+      "innovations": [
+        "语义话轮控制与后台任务并行",
+        "前后台分别注册工具，支持任务分发",
+        "长连接待机与恢复"
+      ],
+      "comparison": "相较串行ASR-LLM-TTS链路，前台可在后台任务执行期间继续对话；与MiniCPM-o 5.5的统一时间线方案不同，公开资料强调前后台模型协同，不能据此推断底层KV共享。",
+      "evidence": [
+        {
+          "type": "官方文档",
+          "text": "新加坡及北京提供Live服务；首次session.update设置历史与待机，默认最多128条历史、合计1MiB；待机仍需持续上行音频。支持WebSocket及WebRTC等传输。"
+        }
+      ],
+      "limitations": [
+        "未开放权重或完整训练与运行时实现；未独立测量延迟、成本或打断正确性；不能推断GPU物理并行或KV复用。"
+      ],
+      "recommendation": "设计前台低延迟与后台高吞吐的独立资源池，验证取消传播、任务版本一致性、会话恢复及P99接话延迟。",
+      "sources": [
+        {
+          "title": "阿里云官方接入文档（12月31日更新）",
+          "url": "https://www.alibabacloud.com/help/zh/model-studio/qwen-audio-live"
+        },
+        {
+          "title": "官方模型说明",
+          "url": "https://docs.qwencloud.com/models/qwen-audio-4-live"
+        },
+        {
+          "title": "公告时间追踪",
+          "url": "https://aicoder.com/zh/news/news-20261231-alibaba-qwen-audio-4-live-asr-tts-153-languages"
         }
       ]
     }
