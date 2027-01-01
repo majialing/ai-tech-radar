@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T10:02:26Z",
+  "updatedAt": "2027-01-01T18:02:54+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -866,6 +866,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "实时Agent从单次请求转向持续会话与异步任务协同。",
       "study": "研究前后台资源隔离、取消传播、待机状态与延迟SLO。LastKV、Qwen-Image-3.5及XR-2的已知首次发布早于窗口；Grok 5为有限测试线索，不作正式发布。其他框架及论文未取得充分窗口内证据，覆盖有限。"
+    },
+    {
+      "id": "2027-01-01",
+      "date": "2027-01-01",
+      "window": "北京时间2026-12-31 18:00至2027-01-01 18:00；River官方日期级证据及窗口内媒体报道",
+      "summary": "新增1条S级：River-1-Base极稀疏MoE与Engram。",
+      "highlights": [
+        "2.66T总参数、52.8B激活、原生1M上下文；开放基础模型。",
+        "ARD 1.0/Banyan官方博客12月30日发布；LLaDA3.0-Live GGUF上传时间据报道为12月30日，均不重复作为窗口内新发布。Grok 5有限Beta待核验一手公告。"
+      ],
+      "trend": "模型容量、激活计算、条件记忆与KV存储进一步解耦，硬件拓扑与数据移动成本更重要。",
+      "study": "优先对比Engram查表与MoE路由、Grace C2C与PCIe访问；其他厂商及推理框架和论文方向检索覆盖有限。"
     }
   ],
   "entries": [
@@ -7321,6 +7333,62 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "公告时间追踪",
           "url": "https://aicoder.com/zh/news/news-20261231-alibaba-qwen-audio-4-live-asr-tts-153-languages"
+        }
+      ]
+    },
+    {
+      "id": "riverai-river-1-base-2026-12-31",
+      "date": "2027-01-01",
+      "published": "2026-12-31",
+      "organization": "River AI",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "开源模型",
+        "训练与对齐",
+        "推理服务"
+      ],
+      "title": "River-1-Base：极稀疏 MoE 与 Engram 条件记忆",
+      "summary": "开放2.66T基础模型，激活52.8B，原生1M上下文；12月31日官方发布，独立媒体报道时间为北京时间1月1日04:03。",
+      "problem": "在扩大参数容量的同时控制每Token计算和长上下文缓存成本；极稀疏专家又带来通信、权重驻留和负载均衡挑战。",
+      "technical": "62层采用Latent MoE，1536个路由专家选16个，另有2个共享专家；46层滑窗GQA与16层全局Projected MLA混合；第1和30层使用哈希n-gram Engram记忆。厂商将记忆表放在Grace主机内存，经NVLink-C2C访问。",
+      "innovations": [
+        "低维专家路由与极高稀疏度结合",
+        "条件记忆与神经网络计算分离",
+        "混合注意力限制局部层KV增长"
+      ],
+      "comparison": "相较DeepSeek-V4.1-Flash，路由专家池更大；Engram查表与MoE专家路由是不同操作。激活参数量不能直接推导实际吞吐。",
+      "evidence": [
+        {
+          "type": "官方模型卡",
+          "text": "2.66T总参数、52.8B激活非嵌入矩阵参数、1,048,576上下文；基础模型而非指令模型。"
+        },
+        {
+          "type": "厂商报告",
+          "text": "2304张GB300、15.42T训练Token、约57% MFU；内部留出集评测，不是独立复现。"
+        },
+        {
+          "type": "编辑计算",
+          "text": "BF16权重约5.32TB，理论至少61张80GiB GPU，不含缓存与运行时；16层全局FP8 KV按576B/token/layer计算，1Mi token约9GiB，未含局部层与其他状态。"
+        }
+      ],
+      "limitations": [
+        "未独立复现训练效率或推理吞吐；官方发布时间仅日期级，媒体报道在窗口内。",
+        "A800不具备Grace NVLink-C2C拓扑，不能直接外推内存访问性能；开放权重许可有衍生命名条件。"
+      ],
+      "recommendation": "重点研究Engram主机内存访问、专家并行通信和混合KV布局；先评估硬件拓扑、权重驻留和带宽，不直接尝试生产部署。",
+      "sources": [
+        {
+          "title": "River官方技术报告",
+          "url": "https://river.ai/river-1-base"
+        },
+        {
+          "title": "Hugging Face模型卡",
+          "url": "https://huggingface.co/riverai-org/River-1-Base"
+        },
+        {
+          "title": "RuntimeWire报道",
+          "url": "https://runtimewire.com/article/river-ai-river-1-base-open-weights"
         }
       ]
     }
