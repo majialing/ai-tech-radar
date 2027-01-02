@@ -29,7 +29,7 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
 <script id="radar-data" type="application/json">
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01T18:02:54+08:00",
+  "updatedAt": "2027-01-02T17:59:18+08:00",
   "issues": [
     {
       "id": "2026-10-25",
@@ -878,6 +878,18 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
       ],
       "trend": "模型容量、激活计算、条件记忆与KV存储进一步解耦，硬件拓扑与数据移动成本更重要。",
       "study": "优先对比Engram查表与MoE路由、Grace C2C与PCIe访问；其他厂商及推理框架和论文方向检索覆盖有限。"
+    },
+    {
+      "id": "2027-01-02",
+      "date": "2027-01-02",
+      "window": "北京时间2027-01-01 18:00至2027-01-02 17:59；官方日期级证据及窗口内报道",
+      "summary": "新增1条S级：Arcee Neo系列极稀疏MoE与循环层。",
+      "highlights": [
+        "Neo-Flash 426B，48个物理层、96个有效执行层；Neo-Lite 206B。",
+        "训练自动恢复与低精度专家通信值得关注；TRELLIS.3仅有二手线索，暂不收录。"
+      ],
+      "trend": "权重共享降低参数容量需求，但不等于减少执行次数或KV状态；模型架构与运行时需要协同。",
+      "study": "研究循环层的逻辑层编号、KV隔离、CUDA Graph与专家并行；未验证A800适配，其他方向检索覆盖有限。"
     }
   ],
   "entries": [
@@ -7389,6 +7401,66 @@ header{border-bottom:1px solid var(--line);background:#090f1ad9}.head{padding:15
         {
           "title": "RuntimeWire报道",
           "url": "https://runtimewire.com/article/river-ai-river-1-base-open-weights"
+        }
+      ]
+    },
+    {
+      "id": "arcee-neo-base-2027-01-01",
+      "date": "2027-01-02",
+      "published": "2027-01-01",
+      "organization": "Arcee AI",
+      "priority": "S",
+      "topics": [
+        "模型与架构",
+        "开源模型",
+        "训练与对齐",
+        "推理服务"
+      ],
+      "title": "Arcee Neo：极稀疏MoE与循环Transformer",
+      "summary": "Neo-Flash与Neo-Lite开放基础模型，均支持512K上下文；Flash通过共享中间层权重增加有效深度。",
+      "problem": "在控制参数存储与训练计算的同时提高推理和代码能力，并解决极稀疏专家的负载均衡。",
+      "technical": "Flash前后各12层执行一次，中间24层执行三次，共96次层执行；每Token门控融合循环结果。576个路由专家选4个，另有共享专家。Lite为206B、4.07B激活，512个路由专家选4个。",
+      "innovations": [
+        "固定循环深度与权重共享",
+        "训练后段引入循环",
+        "极稀疏专家负载均衡与低精度通信"
+      ],
+      "comparison": "与普通48层模型相比，循环共享权重但增加执行次数；与动态循环相比，固定次数更容易规划执行图。不同循环的KV是否共享必须依据实现确认，不能由权重共享推出。",
+      "evidence": [
+        {
+          "type": "官方模型卡",
+          "text": "Flash 426B，单次7.04B激活，计入循环为13.19B权重激活；Lite训练65T token。"
+        },
+        {
+          "type": "厂商报告",
+          "text": "Flash训练18T token，2016张GB300约19天；内部代码评测较Trinity Large高5.16分，估算训练计算少24%。274次恢复事件中252次自动修复。"
+        },
+        {
+          "type": "编辑分析",
+          "text": "固定循环下应检查逻辑层KV索引及重复执行的通信开销；BF16 Flash下载约852GB，官方预打包EP4约340GB，采用NVFP4/MXFP8。"
+        }
+      ],
+      "limitations": [
+        "基础模型尚未指令微调；内部评测和训练恢复数据未独立复现。",
+        "A800不具备Blackwell原生NVFP4能力，预打包权重不能直接假定兼容；官方发布日期仅日期级，窗口内报道提供辅助证据。"
+      ],
+      "recommendation": "优先检查LoopedAfmoe2ForCausalLM的循环执行、KV cache索引、混合注意力和CUDA Graph捕获；再评估SM80可用后端。",
+      "sources": [
+        {
+          "title": "Arcee官方技术博客",
+          "url": "https://www.arcee.ai/blog/introducing-neo-flash-base-and-neo-lite-base"
+        },
+        {
+          "title": "Neo-Flash模型卡",
+          "url": "https://huggingface.co/arcee-ai/Neo-Flash-Base"
+        },
+        {
+          "title": "Neo-Lite模型卡",
+          "url": "https://huggingface.co/arcee-ai/Neo-Lite-Base"
+        },
+        {
+          "title": "窗口内报道",
+          "url": "https://luongnv.com/news/reports/2027-01-02-morning.html"
         }
       ]
     }
